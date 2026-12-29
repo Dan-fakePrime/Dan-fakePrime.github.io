@@ -1,0 +1,14 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.danfakeprime.gts",
+   "sha256_cert_fingerprints": [
+    "9A:F7:16:CE:A9:65:19:DD:C4:08:A9:EF:79:7C:80:7C:8C:78:DD:B6:3E:55:46:6F:E1:1A:0C:05:30:84:FF:1F"
+   ]
+  }
+ }
+]
