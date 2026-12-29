@@ -1,0 +1,24 @@
+name: App per Meta Quest
+on:
+  push:
+    branches: [app-quest]
+permissions:
+  contents: write
+jobs:
+  crea:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Crea l'app (senza firma)
+        run: |
+          chmod +x gradlew
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-32" "build-tools;35.0.0" > /dev/null || true
+          ./gradlew --no-daemon assembleRelease 2>&1 | tee registro.txt; test ${PIPESTATUS[0]} -eq 0 && echo RIUSCITO >> registro.txt || echo FALLITO >> registro.txt
+      - name: Metti il file nel ramo app-quest-file
+        if: always()
+        run: |
+          mkdir /tmp/f; cp app/build/outputs/apk/release/*.apk /tmp/f/ || true; tail -150 registro.txt > /tmp/f/registro.txt
+          cd /tmp/f; git init -q -b app-quest-file; git config user.name gts-bot; git config user.email gts-bot@users.noreply.github.com; git add -A; git commit -qm "App Quest senza firma"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" app-quest-file
