@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>La Spada Arrugginita</title>
+<meta name="claude:search" content="Gioco d'avventura e azione 3D ambientato in un regno medievale, per PC, telefono e visori VR. Due storie: la spada arrugginita ×0,2 che cresce a ogni mostro e risveglia un drago, e il ragazzo del frutto morto che ottiene tutti i poteri. Missioni ad arene con ondate e boss, cuori, stamina, aggancio del bersaglio, scene cinematiche con voci, modalità online con altri giocatori, impostazioni grafiche e cheat.">
+<style>
+:root{--gold:#f4c64e;--ink:#fff;--panel:rgba(14,12,20,.78)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#0d0b12;color:var(--ink);font:16px/1.4 "Cinzel","Trebuchet MS",serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;cursor:pointer}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<style>
+#boot,#menu{position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:#000;transition:opacity .8s}
+.logo{text-align:center}
+.logo b{display:block;font:800 clamp(30px,7vw,56px)/1 Nunito,sans-serif;letter-spacing:.02em}
+.logo span{display:inline-block;margin-top:10px;background:#000;color:#fff;border-top:2px solid #fff;border-bottom:2px solid #fff;padding:4px 18px;font:800 clamp(16px,3.5vw,24px) Nunito,sans-serif;letter-spacing:.45em}
+#bar{width:min(320px,70vw);height:6px;background:#222;border-radius:3px;margin:28px auto 8px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--gold)}
+#btxt{font:600 13px Nunito,sans-serif;color:#aaa;text-align:center}
+#menu{background:radial-gradient(ellipse at 50% 30%,#3a2416 0,#120c10 70%);opacity:0;pointer-events:none}
+#menu.on{opacity:1;pointer-events:auto}
+#menu h1{margin:0;font:800 clamp(34px,8vw,64px)/1.05 Cinzel,serif;color:var(--gold);text-align:center;text-shadow:0 2px 0 #6b3a10}
+#menu p{font:600 clamp(14px,3.6vw,17px)/1.5 Nunito,sans-serif;color:#d8c9b8;max-width:34em;text-align:center;margin:14px auto 26px;padding:0 18px}
+.mbtn{display:block;margin:10px auto;min-width:240px;padding:14px 26px;border:2px solid var(--gold);background:#2a1a10;border-radius:10px;font:800 18px Cinzel,serif;color:var(--gold)}
+.mbtn:focus-visible,.cbtn:focus-visible{outline:3px solid #fff}
+.mbtn.sec{border-color:#8a7a6a;color:#d8c9b8;background:transparent;font-size:15px}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block}
+</style>
+<div id="boot"><div><div class="logo"><b>Dan_fakePrime</b><span>STUDIOS</span></div><div id="bar"><i></i></div><div id="btxt">Caricamento…</div></div></div>
+<div id="menu"><div class="mwrap">
+ <div class="mlogo"><small>Dan_fakePrime Studios presenta</small><h1>La Spada<br>Arrugginita</h1><em>da ×0,2 all'infinito</em></div>
+ <div class="mlist" id="mMain"><button class="mbtn" id="bStory">Modalità Storia</button><button class="mbtn" id="bOnline">Online</button><button class="mbtn" id="bVR" hidden>Gioca in VR</button><button class="mbtn sec" id="bSettings">Impostazioni</button><button class="mbtn sec" id="bCredits">Crediti</button><a class="mbtn sec disc" href="https://discord.gg/jaSXYhsfZt" target="_blank" rel="noopener">Server Discord</a></div>
+ <div class="mlist" id="mStory" hidden><button class="mbtn" id="bCont" hidden>Continua</button><button class="mbtn" id="bNew">Nuova partita</button><button class="mbtn" id="bStory2">Parte 2 · Lo Scarto <small class="tag">il frutto</small></button><button class="mbtn sec" id="bFree" hidden>Modalità libera</button><button class="mbtn sec" data-back>Indietro</button></div>
+ <div class="mlist" id="mOnline" hidden><p class="mnote" id="onNote">Gioca nella foresta insieme agli altri giocatori che hanno aperto il gioco in questo momento. Vi vedete, vi salutate e gareggiate con il moltiplicatore.</p><input id="onName" maxlength="16" placeholder="Il tuo nome"><button class="mbtn" id="bJoin">Entra online</button><button class="mbtn sec" data-back>Indietro</button></div>
+ <div class="mfoot">Un gioco di <b>Dan_fakePrime</b> · Dan_fakePrime Studios · v4.4</div></div>
+ <div id="homeCred"><b>Crediti</b>Ideato e creato da <em>Dan_fakePrime</em><br>Dan_fakePrime Studios © 2026<br>Animazioni: Quaternius (CC0) · Motore: three.js<br>Volpi e lupi: PixelMannen (CC0), tomkranis (CC BY 4.0)</div></div>
+<canvas id="cv"></canvas>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10;font-family:Nunito,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#hud.off{display:none}
+.plate{background:linear-gradient(#2a2232,#17121c);border:2px solid #c99a3a;border-radius:8px;box-shadow:inset 0 0 0 1px #000}
+#wpn{position:absolute;left:12px;top:12px;padding:8px 14px 9px;min-width:170px}
+#wpn small{display:block;font-weight:600;font-size:13px;color:#cdbda8}
+#wpn b{font:800 26px/1.1 Nunito,sans-serif;color:var(--gold)}
+#hp{margin-top:6px;height:8px;background:#3a1010;border-radius:4px;overflow:hidden}#hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d23a2a,#ff7a4a)}
+#obj{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:min(560px,58vw);text-align:center;padding:7px 14px;font-weight:800;font-size:15px}
+#arrow{display:block;margin:4px auto 0;width:22px;height:22px;transition:transform .1s}
+#notes{position:absolute;left:50%;top:22%;transform:translateX(-50%);display:grid;gap:8px;justify-items:center;width:min(440px,92vw)}
+.note{padding:12px 20px;text-align:center;animation:pop .35s ease-out}
+.note h3{margin:0;font:800 15px Cinzel,serif;color:#f6e7c8;letter-spacing:.04em}
+.note div{font:800 30px/1.2 Nunito,sans-serif;color:var(--gold)}
+.note em{display:block;font-style:normal;font-weight:600;font-size:14px;color:#cdbda8}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+#dlg{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,94vw);padding:14px 18px 16px;pointer-events:auto;display:none}
+#dlg.on{display:block}
+#dlg b{display:block;font:800 15px Cinzel,serif;color:var(--gold);margin-bottom:4px}
+#dlg p{margin:0;font-weight:600;font-size:clamp(16px,2.4vw,19px);line-height:1.45}
+#dlg i{position:absolute;right:14px;bottom:8px;font-style:normal;font-size:12px;color:#a89880}
+.dmg{position:absolute;font:800 20px Nunito,sans-serif;color:#fff;text-shadow:0 2px 0 #000,0 0 6px #000;transform:translate(-50%,-50%);white-space:nowrap}.dmg.crit{font-size:32px;animation:pop .25s ease-out}
+#hud.cut #wpn,#hud.cut #obj,#hud.cut #pauseB,#touch.cut{opacity:0;pointer-events:none}#wpn,#obj{transition:opacity .4s}
+#wpn[data-st="2"]{border-color:#ff4a30;box-shadow:0 0 14px #ff3a2a88}#wpn[data-st="3"]{border-color:#ffc040;box-shadow:0 0 18px #ffb34099}
+#thought{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,90vw);text-align:center;font:italic 600 16px Nunito,sans-serif;color:#fff;text-shadow:0 2px 4px #000;opacity:0;transition:opacity .5s}#thought.on{opacity:1}
+#talkHint{position:absolute;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:6px 14px;font-weight:800;font-size:14px;opacity:0;transition:opacity .2s}#talkHint.on{opacity:1}
+#card{position:fixed;inset:0;display:grid;place-items:center;z-index:21;pointer-events:none;opacity:0;transition:opacity .5s;text-align:center}#card.on{opacity:1}#card small{display:block;font:800 16px Nunito,sans-serif;letter-spacing:.3em;color:#e8d8b8;text-transform:uppercase}#card b{display:block;font:800 clamp(30px,7vw,60px)/1.1 Cinzel,serif;color:var(--gold);text-shadow:0 3px 0 #000,0 0 30px #000;margin-top:8px}
+#credits{position:fixed;inset:0;background:#000;z-index:25;display:none;overflow:hidden;font-family:Nunito,sans-serif;text-align:center}#credits.on{display:block}#credits div{position:absolute;left:0;right:0;top:100%;animation:roll 18s linear forwards}#credits h2{font:800 40px Cinzel,serif;color:var(--gold);margin:0 0 30px}#credits p{color:#ddd;font-size:17px;margin:0 0 22px;padding:0 16px}#credits p b{display:block;color:var(--gold);font-size:13px;letter-spacing:.2em}
+@keyframes roll{to{transform:translateY(-100%);top:0}}
+#hp{display:none}#hearts{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap;max-width:190px}#hearts i{width:22px;height:20px;background:linear-gradient(90deg,#ff3b4a var(--f,100%),#3a1820 var(--f,100%));clip-path:path('M11 19.5C11 19.5 1 13 1 6.5A5 5 0 0 1 11 4A5 5 0 0 1 21 6.5C21 13 11 19.5 11 19.5Z')}#hearts.low i:first-child{animation:beat .6s infinite}@keyframes beat{50%{transform:scale(1.25)}}
+#stam{position:absolute;width:42px;height:42px;transform:translate(-50%,-50%) rotate(-90deg);transition:opacity .3s;opacity:0}#stam circle{fill:none;stroke-width:5}#stam .bg{stroke:rgba(0,0,0,.45)}#stamC{stroke:#7cff5a;stroke-dasharray:100.5;stroke-linecap:round}#stam.exh #stamC{stroke:#ff5a3a}
+#bossBar{position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,80vw);text-align:center;display:none;font:800 16px Cinzel,serif;color:#f6e7c8}#bossBar.on{display:block}#bossBar div{height:12px;background:#2a1018;border:2px solid #c99a3a;border-radius:7px;overflow:hidden;margin-top:4px}#bossBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#b0102a,#ff4a3a);transition:width .2s}
+#fps{position:absolute;right:66px;top:16px;font:800 13px Nunito,sans-serif;color:#9f9;display:none}#cheatBadge{position:absolute;right:66px;top:34px;font:800 11px Nunito,sans-serif;color:#ff6a6a;letter-spacing:.2em;display:none}#cheatBadge.on{display:block}
+#onHud{position:absolute;right:12px;top:66px;width:190px;display:none;font-weight:800;font-size:13px;padding:8px 10px;background:rgba(14,12,20,.7);border:1px solid #6a5a8a;border-radius:8px;pointer-events:auto}#onHud.on{display:block}#onHud ol{margin:6px 0;padding-left:18px;font-weight:600}#onChat{display:flex;flex-wrap:wrap;gap:4px}#onChat button{flex:1 0 40%;padding:6px;border-radius:6px;border:1px solid #c99a3a;background:#2a1a10;color:#f4c64e;font:800 12px Nunito,sans-serif;min-height:32px}
+#bossIntro{position:fixed;inset:0;display:grid;place-items:end center;padding-bottom:16vh;z-index:21;pointer-events:none;opacity:0;transition:opacity .5s;text-align:center}#bossIntro.on{opacity:1}#bossIntro small{display:block;font:italic 700 18px Nunito,sans-serif;color:#e8d8b8}#bossIntro b{display:block;font:800 clamp(34px,8vw,72px)/1 Cinzel,serif;color:#ff6a4a;letter-spacing:.04em}
+#death{position:fixed;inset:0;z-index:28;display:none;place-items:center;text-align:center;background:radial-gradient(ellipse at center,rgba(60,0,0,.35),rgba(0,0,0,.85));font-family:Nunito,sans-serif;animation:pop .6s}#death.on{display:grid}#death h1{font:800 clamp(44px,11vw,96px)/1 Cinzel,serif;color:#d8202a;letter-spacing:.08em;margin:0 0 14px}#death p{color:#ddd;max-width:30em;margin:0 auto 24px;padding:0 18px;font-size:16px}
+#menu{background:linear-gradient(90deg,rgba(8,6,12,.9),rgba(8,6,12,.45) 52%,rgba(8,6,12,0));place-items:center start}#menu.on{opacity:1}.mwrap{padding:24px clamp(20px,6vw,80px);max-width:520px;width:100%;display:flex;flex-direction:column;gap:18px}.mlogo small{font:700 13px Nunito,sans-serif;letter-spacing:.25em;color:#cdbda8;text-transform:uppercase}.mlogo h1{text-align:left!important;margin:6px 0!important;font-size:clamp(40px,8vw,72px)!important}.mlogo em{font:italic 700 16px Nunito,sans-serif;color:#ff6a4a}
+.mlist{display:flex;flex-direction:column;gap:2px}.mlist .mbtn{margin:5px 0;min-width:0;width:min(340px,100%);text-align:left;text-decoration:none;box-sizing:border-box}.mbtn:hover{background:#3a2414;transform:translateX(4px)}.mbtn{transition:transform .15s,background .15s}.mnote{font:600 14px/1.5 Nunito,sans-serif;color:#d8c9b8;margin:0 0 8px;max-width:340px}#onName{width:min(340px,100%);padding:12px 14px;border-radius:10px;border:2px solid #8a7a6a;background:#1a1218;color:#fff;font:700 16px Nunito,sans-serif;margin:4px 0}.mfoot{font:600 13px Nunito,sans-serif;color:#a89880}.mfoot b{color:#f4c64e}
+a.mbtn{display:block;color:#d8c9b8}.panel{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(0,0,0,.6)}.panel.on{display:grid}.pbox{width:min(520px,94vw);max-height:90vh;overflow:auto;padding:20px 22px;font-family:Nunito,sans-serif}.pbox h2{font:800 26px Cinzel,serif;color:#f4c64e;margin:0 0 12px}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-weight:700;flex-wrap:wrap}.seg{display:flex;border:2px solid #c99a3a;border-radius:9px;overflow:hidden}.seg button{background:#1a1218;border:0;color:#d8c9b8;padding:8px 10px;font:800 13px Nunito,sans-serif;min-height:40px}.seg button.on{background:#c99a3a;color:#1a1008}
+.tog{display:flex;align-items:center;gap:10px;margin:10px 0;font-weight:700;cursor:pointer}.tog input{width:22px;height:22px;accent-color:#c99a3a}input[type=range]{accent-color:#c99a3a;width:180px}.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.cgrid .mbtn{margin:0;min-width:0;font-size:13px;padding:10px}
+#pause .pbox{width:min(480px,94vw)}#pMis{list-style:none;padding:0;margin:0 0 10px;font-weight:700;color:#cdbda8}#pMis li.done{color:#7cff5a}#pause .keys{font-size:12px;color:#a89880;margin-top:12px}.cred p{color:#ddd;margin:0 0 14px}.cred p b{display:block;color:#f4c64e;font-size:12px;letter-spacing:.2em}
+#bPow{left:calc(240px + env(safe-area-inset-left));bottom:calc(40px + env(safe-area-inset-bottom));width:58px;height:58px;display:none}#bPow.on{display:grid}
+#menu{overflow-y:auto;overflow-x:hidden}.mwrap{padding-left:max(clamp(20px,6vw,80px),calc(env(safe-area-inset-left) + 16px));padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+#homeCred{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));text-align:right;font:600 12px/1.5 Nunito,sans-serif;color:#d8c9b8;background:rgba(14,12,20,.78);border:1px solid #c99a3a;border-radius:10px;padding:8px 12px;max-width:min(320px,42vw);pointer-events:none}
+
+#notes{left:max(12px,env(safe-area-inset-left));top:132px;transform:none;width:min(250px,34vw);justify-items:start;gap:6px}
+.note{padding:7px 12px 8px;text-align:left;animation:slidein .3s ease-out;width:100%}.note h3{font-size:11px;letter-spacing:.06em}.note div{font-size:19px;line-height:1.15}.note em{font-size:11px;line-height:1.3}
+@keyframes slidein{from{transform:translateX(-30px);opacity:0}to{transform:none;opacity:1}}
+@media (max-height:520px){#notes{top:100px;width:min(210px,30vw)}.note{padding:5px 10px 6px}.note div{font-size:15px}.note h3,.note em{font-size:10px}}
+a.mbtn{text-decoration:none!important}#dSkip{position:absolute;right:10px;top:-34px;padding:5px 12px;border-radius:14px;border:1px solid #c99a3a;background:rgba(20,16,26,.85);color:#f4c64e;font:800 12px Nunito,sans-serif;pointer-events:auto}.mbtn .tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:9px;background:#c0392b;color:#fff;font:800 10px Nunito,sans-serif;letter-spacing:.06em;vertical-align:middle;text-transform:uppercase}#pause a.mbtn{text-align:center;vertical-align:top}
+#homeCred b{display:block;color:#f4c64e;font:800 14px Cinzel,serif;margin-bottom:2px}#homeCred em{font-style:normal;font-weight:800;color:#f4c64e}
+#wpn{left:max(12px,env(safe-area-inset-left))}#pauseB{right:max(12px,env(safe-area-inset-right))}
+@media (max-height:520px){
+ .mwrap{gap:8px;max-width:560px}.mlogo small{font-size:10px;letter-spacing:.18em}.mlogo h1{font-size:clamp(28px,7.5vh,38px)!important;line-height:1!important;margin:2px 0!important}.mlogo em{font-size:12px}
+ .mlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(480px,100%)}.mlist .mbtn{margin:0;padding:9px 12px;font-size:14px;width:100%;min-width:0}.mlist .mnote,.mlist #onName{grid-column:1/-1}.mnote{font-size:12px;max-width:none}
+ .mfoot{display:none}#homeCred{font-size:10.5px;line-height:1.35;max-width:36vw;padding:6px 10px}#homeCred b{font-size:12px}
+ #wpn{padding:4px 9px 5px;top:8px}#wpn small{font-size:10px}#wpn b{font-size:18px}#hearts{transform:scale(.72);transform-origin:left top;margin-top:3px;max-width:260px;margin-bottom:-6px}
+ #obj{top:8px;max-width:38vw;font-size:11.5px;padding:4px 10px}#arrow{width:15px;height:15px;margin-top:1px}#pauseB{top:8px;width:40px;height:40px}
+ #death h1{font-size:44px;margin-bottom:6px}#death p{font-size:13px;margin-bottom:10px}#death .mbtn{padding:9px 18px;font-size:15px;margin:6px auto}
+ #dlg{padding:7px 14px 9px;bottom:calc(8px + env(safe-area-inset-bottom));width:min(620px,70vw)}#dlg b{font-size:12px;margin-bottom:2px}#dlg p{font-size:13.5px}#dlg i{display:none}
+ #bossIntro b{font-size:38px}#bossIntro{padding-bottom:22vh}#bossBar{bottom:auto;top:56px;width:min(420px,50vw);font-size:12px}#bossBar div{height:9px}
+ .pbox{padding:12px 16px;max-height:94vh}.pbox h2{font-size:19px;margin-bottom:6px}.srow{margin:6px 0;font-size:13px}.tog{margin:6px 0;font-size:13px}.seg button{min-height:34px;padding:6px 8px;font-size:12px}
+ #pause .pbox{width:min(560px,94vw)}#pause .mbtn{display:inline-block;width:48%;margin:4px 1%;min-width:0;padding:9px 6px;font-size:13px}#pause .keys{display:none}#pMis{font-size:12px;columns:2;margin-bottom:6px}
+ #card b{font-size:32px}#big{font-size:26px;top:30%}#big.long{font-size:18px;top:24%}
+ #thought{bottom:calc(118px + env(safe-area-inset-bottom));font-size:13px}#talkHint{bottom:calc(92px + env(safe-area-inset-bottom))}
+ #stick{width:112px;height:112px;left:calc(18px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom))}#knob{left:31px;top:31px}
+ #bAtk{width:78px;height:78px;bottom:calc(22px + env(safe-area-inset-bottom));right:calc(20px + env(safe-area-inset-right))}#bRoll{width:54px;height:54px;right:calc(108px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))}
+ #bJump{width:54px;height:54px;right:calc(104px + env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom))}#bRun{width:54px;height:54px;right:calc(30px + env(safe-area-inset-right));bottom:calc(110px + env(safe-area-inset-bottom))}
+ #bLock{width:50px;height:50px;left:calc(142px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom))}#bPow{width:50px;height:50px;left:calc(200px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom))}
+ #bTalk{bottom:calc(14px + env(safe-area-inset-bottom));height:42px}.cbtn{font-size:11px}#onHud{top:52px;width:160px;font-size:11px}#fps,#cheatBadge{right:58px}
+}
+#bLock{left:calc(170px + env(safe-area-inset-left));bottom:calc(40px + env(safe-area-inset-bottom));width:58px;height:58px}#bLock.on{background:rgba(244,198,78,.7);color:#1a1008}
+
+#hurtV{position:fixed;inset:0;pointer-events:none;z-index:9;background:radial-gradient(ellipse at center,transparent 55%,rgba(200,0,0,.55));opacity:0;transition:opacity .25s}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:20;transition:opacity .6s}
+#flash{position:fixed;inset:0;background:#fff7d6;opacity:0;pointer-events:none;z-index:19}
+#big{position:fixed;left:0;right:0;top:38%;text-align:center;font:800 clamp(28px,6vw,54px)/1.1 Cinzel,serif;color:var(--gold);text-shadow:0 3px 0 #000;z-index:21;pointer-events:none;opacity:0;transition:opacity .6s;padding:0 16px}
+#big.long{font-size:clamp(18px,3.6vw,34px);top:26%;padding:0 7%}
+#big small{display:block;font:600 clamp(15px,2.8vw,20px) Nunito,sans-serif;color:#eee;margin-top:10px}
+#timer{position:absolute;right:14px;top:14px;padding:8px 14px;font:800 24px Nunito,sans-serif;color:#ff6a4a;display:none}
+#pauseB{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:10px;pointer-events:auto;font-size:20px;line-height:1}
+#pause{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;z-index:30;font-family:Nunito,sans-serif}
+#pause.on{display:grid}
+#pause .box{padding:22px 26px;text-align:center;width:min(380px,92vw)}
+#pause h2{font:800 24px Cinzel,serif;color:var(--gold);margin:0 0 6px}
+#pause p{font-size:14px;color:#cdbda8;margin:0 0 12px;text-align:left}
+#qte{position:fixed;left:50%;top:58%;transform:translate(-50%,-50%);z-index:22;padding:18px 34px;font:800 26px Cinzel,serif;color:#1a1008;background:var(--gold);border:3px solid #fff;border-radius:14px;display:none;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:translate(-50%,-50%) scale(1.08)}}
+/* touch */
+#touch{position:fixed;inset:0;z-index:12;display:none;pointer-events:none}
+#touch.on{display:block}
+#stick{position:absolute;left:calc(26px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.3);pointer-events:auto}
+#knob{position:absolute;left:41px;top:41px;width:50px;height:50px;border-radius:50%;background:rgba(244,198,78,.85)}
+.cbtn{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(20,14,24,.6);color:#fff;font:800 13px Nunito,sans-serif;pointer-events:auto;display:grid;place-items:center}
+#bAtk{right:calc(26px + env(safe-area-inset-right));bottom:calc(40px + env(safe-area-inset-bottom));width:92px;height:92px;background:rgba(160,40,30,.75);font-size:15px}
+#bRoll{right:calc(130px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));width:64px;height:64px}
+#bRun{right:calc(40px + env(safe-area-inset-right));bottom:calc(146px + env(safe-area-inset-bottom));width:60px;height:60px}#bJump{right:calc(118px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom));width:60px;height:60px}#bTalk{left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom));width:auto;height:48px;padding:0 22px;border-radius:24px;background:rgba(244,198,78,.85);color:#1a1008;display:none}#bTalk.on{display:grid}
+#bRun.on{background:rgba(244,198,78,.6);color:#1a1008}
+@media (max-width:600px){#wpn{min-width:0;padding:6px 10px}#wpn b{font-size:21px}#obj{font-size:13px;top:96px;max-width:92vw}#pauseB{top:12px}}
+</style>
+<div id="hud" class="off">
+ <svg id="stam" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="bg"/><circle id="stamC" cx="20" cy="20" r="16"/></svg>
+ <div id="bossBar"><span id="bossName"></span><div><i id="bossFill"></i></div></div><div id="fps"></div><div id="cheatBadge">CHEAT</div>
+ <div id="onHud"><b id="onCount"></b><ol id="onList"></ol><div id="onChat"><button>Ciao!</button><button>Aiuto!</button><button>Andiamo!</button><button>GG!</button></div></div>
+ <div id="wpn" class="plate"><small id="wName">Spada Arrugginita</small><b id="wMul">×0,2</b><div id="hp"><i></i></div><div id="hearts"></div></div>
+ <div id="obj" class="plate"><span id="objT"></span><svg id="arrow" viewBox="0 0 24 24"><path d="M12 2l7 18-7-4-7 4z" fill="#f4c64e"/></svg></div>
+ <div id="notes"></div>
+ <div id="timer" class="plate"></div>
+ <button id="pauseB" class="plate" aria-label="Pausa">II</button>
+ <div id="thought"></div><div id="talkHint" class="plate"></div>
+ <div id="dlg" class="plate"><b id="dWho"></b><p id="dTxt"></p><i>tocca per continuare ▸</i><button id="dSkip">Salta ⏩</button></div>
+</div>
+<div id="touch"><div id="stick"><div id="knob"></div></div><button class="cbtn" id="bAtk">ATTACCA</button><button class="cbtn" id="bRoll">SCHIVA</button><button class="cbtn" id="bRun">CORRI</button><button class="cbtn" id="bJump">SALTA</button><button class="cbtn" id="bLock">MIRA</button><button class="cbtn" id="bPow">POTERE</button><button class="cbtn" id="bTalk">PARLA</button></div>
+<div id="hurtV"></div><div id="card"><div><small></small><b></b></div></div>
+<div id="credits"><div><h2>La Spada Arrugginita</h2><p><b>UN GIOCO DI</b>Dan_fakePrime Studios</p><p><b>IDEA E STORIA</b>Dan_fakePrime</p><p><b>PERSONAGGI E ANIMAZIONI</b>Universal Animation Library di Quaternius (licenza CC0)</p><p><b>VOLPI E LUPI</b>Modello Fox di PixelMannen (CC0) · rigging e animazioni di tomkranis (CC BY 4.0) · Khronos glTF Sample Assets</p><p><b>MOTORE GRAFICO</b>three.js</p><p><b>PROTAGONISTI</b>Il ragazzo della spada arrugginita · Marco · Bruno · Il Drago · Il Re</p><p><b>GRAZIE</b>a chi non ha mai buttato via la propria spada</p><p>Tocca per continuare</p></div></div>
+<div id="qte">COLPISCI!</div>
+<div id="flash"></div><div id="fade"></div><div id="big"></div>
+<div id="pause"><div class="pbox plate"><h2>Pausa</h2><ul id="pMis"></ul>
+<button class="mbtn" id="bRes">Riprendi</button><button class="mbtn sec" id="pVR" hidden>Gioca in VR</button><button class="mbtn sec" id="pSet">Impostazioni</button><button class="mbtn sec" id="pCheat">Cheat</button><button class="mbtn sec" id="pSave">Salva ed esci</button><a class="mbtn sec disc" href="https://discord.gg/jaSXYhsfZt" target="_blank" rel="noopener">Server Discord</a>
+<p class="keys">PC: WASD muoversi · mouse visuale · clic/J attacco (3 colpi = combo) · F aggancia · Spazio salto · Q schivata · Shift corsa · E interagisci · Esc pausa<br>Controller: levetta sinistra muoversi · destra visuale · A attacco · B schivata · X salto · Y interagisci · LB aggancia · RB corsa</p></div></div>
+<div id="setP" class="panel"><div class="pbox plate"><h2>Impostazioni</h2>
+<div class="srow"><span>Qualità grafica</span><div class="seg" data-k="q"><button data-v="0">Bassa</button><button data-v="1">Media</button><button data-v="2">Alta</button><button data-v="3">Ultra</button></div></div>
+<div class="srow"><span>FPS massimi</span><div class="seg" data-k="fps"><button data-v="30">30</button><button data-v="60">60</button><button data-v="120">120</button><button data-v="0">Illimitati</button></div></div>
+<label class="tog"><input type="checkbox" data-k="showFps"><span>Mostra FPS</span></label><label class="tog"><input type="checkbox" data-k="mblur"><span>Motion blur</span></label><label class="tog"><input type="checkbox" data-k="bloomOn"><span>Bagliori (bloom)</span></label><label class="tog"><input type="checkbox" data-k="dof"><span>Sfocatura cinematica nelle scene</span></label><label class="tog"><input type="checkbox" data-k="voice"><span>Voci dei personaggi</span></label><label class="tog"><input type="checkbox" data-k="invY"><span>Inverti asse verticale</span></label>
+<div class="srow"><span>Musica</span><input type="range" data-k="music" min="0" max="1" step="0.05"></div><div class="srow"><span>Effetti sonori</span><input type="range" data-k="sfx" min="0" max="1" step="0.05"></div><div class="srow"><span>Sensibilità visuale</span><input type="range" data-k="sens" min="0.3" max="2" step="0.1"></div>
+<button class="mbtn" data-close>Fatto</button></div></div>
+<div id="cheatP" class="panel"><div class="pbox plate"><h2>Cheat</h2><p class="mnote">I cheat restano attivi fino alla chiusura del gioco.</p>
+<label class="tog"><input type="checkbox" data-k="god"><span>Invincibile</span></label><label class="tog"><input type="checkbox" data-k="stam"><span>Stamina infinita</span></label><label class="tog"><input type="checkbox" data-k="speed"><span>Super velocità</span></label><label class="tog"><input type="checkbox" data-k="oneHit"><span>Colpo letale</span></label>
+<div class="cgrid"><button class="mbtn sec" data-c="x10">Moltiplicatore ×10</button><button class="mbtn sec" data-c="drago">Spada del Drago</button><button class="mbtn sec" data-c="cuori">12 cuori</button><button class="mbtn sec" data-c="zone">Libera la zona attuale</button><button class="mbtn sec" data-c="ch1">Vai alla foresta</button><button class="mbtn sec" data-c="ch2">Vai al sotterraneo</button><button class="mbtn sec" data-c="ch3">Vai al finale (il Re)</button><button class="mbtn sec" data-c="free">Modalità libera</button></div>
+<button class="mbtn" data-close>Chiudi</button></div></div>
+<div id="credP" class="panel"><div class="pbox plate cred"><h2>Crediti</h2><p><b>UN GIOCO DI</b>Dan_fakePrime<br>Dan_fakePrime Studios</p><p><b>IDEA, STORIA E DIREZIONE</b>Dan_fakePrime</p><p><b>PERSONAGGI E ANIMAZIONI</b>Universal Animation Library di Quaternius (licenza CC0)</p><p><b>VOLPI E LUPI</b>Modello Fox di PixelMannen (CC0) · rigging e animazioni di tomkranis (CC BY 4.0) · Khronos glTF Sample Assets</p><p><b>MOTORE GRAFICO</b>three.js</p><p><b>VOCI</b>sintesi vocale del dispositivo</p><a class="mbtn sec disc" href="https://discord.gg/jaSXYhsfZt" target="_blank" rel="noopener">Unisciti al server Discord</a><button class="mbtn" data-close>Chiudi</button></div></div>
+<div id="death"><div><h1>SEI CADUTO</h1><p id="dTip"></p><button class="mbtn" id="bRetry">Riprova dal falò</button><button class="mbtn sec" id="bDMenu">Menu principale</button></div></div>
+<div id="bossIntro"><div><small id="bossS"></small><b id="bossT"></b></div></div>
+
+<script src="spada-d1.min.js"></script><script src="spada-d2.min.js"></script><script src="spada-d3.min.js"></script><script src="spada-d4.min.js"></script><script src="spada-d5.min.js"></script><script src="spada-d6.min.js"></script><script src="spada-d7.min.js"></script><script src="spada-d8.min.js"></script><script src="spada-d9.min.js"></script><script>for(const k in (window.__D||{}))window[k]=window.__D[k].join("");delete window.__D;</script><script type="module" src="spada-game.js"></script>
+</body>
+</html>

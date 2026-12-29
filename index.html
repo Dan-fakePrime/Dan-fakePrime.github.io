@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Grand Theft Scrauso</title>
+<link rel="icon" href="data:,">
+<!-- caratteri dentro il gioco: funziona anche senza internet -->
+<style>@font-face{font-family:'Archivo';font-weight:500;font-display:swap;src:url(fonts-archivo-500.woff2) format('woff2')}@font-face{font-family:'Archivo';font-weight:600 700;font-display:swap;src:url(fonts-archivo-700.woff2) format('woff2')}@font-face{font-family:'Archivo';font-weight:800 900;font-display:swap;src:url(fonts-archivo-800.woff2) format('woff2')}@font-face{font-family:'Anton';font-weight:400;font-display:swap;src:url(fonts-anton-400.woff2) format('woff2')}.exb{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px;box-sizing:border-box;min-width:78px!important;height:36px!important;padding:0 14px!important;margin:0;line-height:1!important;font:800 14px Archivo,Arial,sans-serif!important;text-align:center;white-space:nowrap;border-radius:18px!important;flex:none;cursor:pointer}
+.exb:before,.xi{content:'';display:block;flex:none;width:11px;height:11px;margin:0;background:linear-gradient(45deg,transparent 42%,currentColor 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,currentColor 42% 58%,transparent 58%)}
+.xi{width:14px;height:14px;margin:auto;pointer-events:none}
+#cuExit,#ryX,#tvX{margin-left:max(6px,env(safe-area-inset-left))}
+.exTop{float:right;margin:0 max(6px,env(safe-area-inset-right)) 6px 12px!important;border:0;background:rgba(255,255,255,.16);color:#fff}
+</style>
+<style>
+/* VOICE: un gioco open world solare e un po' sfacciato, isola mediterranea all'ora del tramonto
+   IDEA: il cruscotto di un'auto e la locandina di un film d'estate
+   PICTURE: la città 3D viva dietro a tutto, già in movimento dal titolo
+   COLOUR and TYPE: pannelli quasi neri piatti, accento terracotta #ff6b3d, mare #39c6d6; Anton per i titoli, Archivo per il resto
+   LAYOUT: HUD ai bordi, niente al centro tranne messaggi brevi; titolo in basso a sinistra */
+:root{--acc:#ff6b3d;--sea:#39c6d6;--panel:rgba(14,18,22,.74);--ink:#fff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0e1216;color:var(--ink);font:500 16px/1.4 Archivo,system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.hud{position:fixed;pointer-events:none;opacity:0;transition:opacity .4s}
+body.playing .hud{opacity:1}
+/* minimappa */
+#mapwrap{left:24px;bottom:30px;width:280px;height:176px;border-radius:5px;border:2px solid rgba(10,12,14,.85);outline:1px solid rgba(255,255,255,.35);background:#143a57;overflow:hidden}
+body.touch #mapwrap{border-radius:50%;border:3px solid rgba(255,255,255,.9);outline:0}
+#minimap{width:100%;height:100%;display:block}
+/* stato */
+#stat{top:20px;right:24px;text-align:right;display:grid;gap:6px;justify-items:end}
+#clock{font:700 18px/1 Archivo;background:var(--panel);padding:6px 10px;border-radius:6px}
+#money{font:400 40px/1 Anton,Impact,sans-serif;color:#9be37a;letter-spacing:.5px}
+#heatbox{display:flex;gap:8px;align-items:center;background:var(--panel);padding:7px 10px;border-radius:6px;visibility:hidden}
+#heatbox.show{visibility:visible}
+#heatbox span{font:700 13px/1 Archivo}
+#heatbox.reconly{padding:4px 6px;gap:0}#heatbox.reconly #heat{display:none}
+#heatbox{flex-wrap:wrap;max-width:240px}
+#heat{display:flex;gap:3px}
+#heat i{font:400 22px/1 Arial,sans-serif;font-style:normal;color:rgba(255,255,255,.14);transition:color .5s}
+#heat i::before{content:'\2605'}
+#heat i.on{color:#f2f4f7;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#heatbox.seen #heat i.on{color:#ffc94a}
+#heatrec{display:none;font:800 10px Archivo,Arial;letter-spacing:.14em;color:#fff;text-shadow:0 0 6px rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.7);padding:2px 5px;border-radius:3px}
+#heatbox.rec #heatrec{display:inline-block}
+#recog{flex-basis:100%;height:4px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden;opacity:0;transition:opacity .3s}
+#recog i{display:block;height:100%;width:0;background:#fff;box-shadow:0 0 8px #fff}
+/* auto */
+#carbox{right:24px;bottom:24px;background:var(--panel);border-radius:10px;padding:12px 16px 14px;min-width:190px;visibility:hidden}
+#carbox.show{visibility:visible}
+#limit{position:absolute;left:-60px;top:4px;width:48px;height:48px;border-radius:50%;background:#fff;border:6px solid #c8161d;box-sizing:border-box;color:#111;font:700 19px/36px Arial,sans-serif;text-align:center;display:none}#limit.show{display:block}#limit.over{animation:limitBlink 2.4s ease-in-out infinite}
+@keyframes limitBlink{50%{background:#ffd7d7}}body.touch #limit{left:-52px;top:2px;width:42px;height:42px;font-size:16px;line-height:30px}
+#speedrow{display:flex;align-items:baseline;gap:6px;justify-content:flex-end}
+#tacho{display:block;width:130px;height:48px;margin:0 0 2px auto}body.touch #tacho{width:100px;height:37px}
+#speed{font:400 54px/1 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums}
+#speedrow small{font:700 14px Archivo;opacity:.7}
+#hpbar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin:8px 0 6px;overflow:hidden}
+#hp{height:100%;width:100%;background:var(--sea)}
+#hp.low{background:#ff3b30}
+#station{font:700 13px Archivo;opacity:.8;text-align:right;white-space:nowrap}
+/* obiettivo, timer, suggerimenti */
+#objective{left:50%;bottom:28px;transform:translateX(-50%);max-width:min(560px,calc(100vw - 480px));background:var(--panel);padding:10px 16px;border-radius:8px;font:700 16px/1.3 Archivo;text-align:center;visibility:hidden}
+#objective.show{visibility:visible}
+#timer{top:20px;left:50%;transform:translateX(-50%);font:400 44px/1 Anton,Impact,sans-serif;background:var(--panel);padding:6px 16px;border-radius:8px;visibility:hidden;font-variant-numeric:tabular-nums}
+#timer.show{visibility:visible}#timer.low{color:#ff5a4f}
+#raceinfo{top:82px;left:50%;transform:translateX(-50%);font:800 16px Archivo;background:var(--panel);padding:6px 12px;border-radius:6px;visibility:hidden}
+#raceinfo.show{visibility:visible}
+#hint{left:50%;bottom:86px;transform:translateX(-50%);font:700 15px Archivo;background:rgba(255,255,255,.92);color:#11161a;padding:6px 12px;border-radius:6px;visibility:hidden;white-space:nowrap}
+#hint.show{visibility:visible}
+#notes{top:20px;left:24px;display:grid;gap:8px;width:min(340px,44vw)}
+#notes .note{background:var(--panel);border-left:4px solid var(--acc);padding:9px 12px;border-radius:4px;font:700 14px/1.35 Archivo;transition:opacity .35s,transform .35s}
+#notes .note.out{opacity:0;transform:translateX(-12px)}
+/* messaggi grandi */
+#big{position:fixed;left:0;right:0;top:30%;text-align:center;pointer-events:none;opacity:0;transform:scale(.96);transition:opacity .3s,transform .3s}
+#big.show{opacity:1;transform:none}
+#bigt{display:inline-block;font:400 clamp(44px,8vw,96px)/1 Anton,Impact,sans-serif;letter-spacing:1px;padding:8px 26px;background:rgba(14,18,22,.62);border-radius:6px}
+#big.ok #bigt{color:#ffd36b}#big.bad #bigt{color:#ff6b5f}#big.title #bigt{color:#fff;font-size:clamp(34px,5vw,64px)}
+#bigs{font:800 18px Archivo;margin-top:10px}
+#bigs:empty{display:none}
+/* dialoghi */
+#dialog{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);width:min(640px,calc(100vw - 32px));background:rgba(14,18,22,.86);border-radius:10px;padding:14px 18px 12px;display:none;cursor:pointer}
+#dialog.show{display:block}
+#dwho{font:800 14px Archivo;color:var(--acc);margin-bottom:4px}
+#dtxt{font:500 18px/1.45 Archivo}
+#dnext{font:700 12px Archivo;opacity:.6;text-align:right;margin-top:4px}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s}
+#fade.on{opacity:1}
+/* titolo */
+#title{position:fixed;inset:0;display:flex;align-items:flex-end;padding:clamp(20px,5vw,64px);background:linear-gradient(90deg,rgba(10,13,16,.82) 0,rgba(10,13,16,.5) 46%,rgba(10,13,16,0) 72%);transition:opacity .6s}
+#title.gone{opacity:0;pointer-events:none}
+.tcol{max-width:520px}.tcol .btns{width:max-content;max-width:calc(100vw - 2*clamp(20px,5vw,64px))}
+#title h1{margin:0;font:400 clamp(72px,13vw,168px)/.9 Anton,Impact,sans-serif;letter-spacing:2px;color:#fff}
+#title h1 b{color:var(--acc);font-weight:400}
+#title h1.logo{display:flex;flex-direction:column;align-items:flex-start;line-height:1}
+.logo .logoI{display:block;height:clamp(120px,min(24vw,33vh),300px);width:auto;margin-left:-.4%}
+#title .sub{margin:10px 0 0;font:400 clamp(13px,1.5vw,18px) Anton,Impact,sans-serif;letter-spacing:.5em;color:#f2c14e}
+#title{align-items:safe flex-end;overflow-y:auto}
+#title .sub{margin:12px 0 0;font:400 clamp(14px,1.6vw,20px) Anton,Impact,sans-serif;letter-spacing:.42em;color:#f2c14e}
+.tag{font:700 clamp(17px,2vw,21px)/1.35 Archivo;margin:12px 0 26px;max-width:28ch}
+.btns{display:flex;gap:12px;flex-wrap:wrap}.btns.b2{gap:8px;margin-top:10px}.btns.b2 .btn{min-height:44px;padding:0 15px;font-size:14.5px}body.inmenu #notes,body.inmenu #objective,body.inmenu #hint{display:none!important}body.inmenu #title{background:linear-gradient(90deg,rgba(10,13,16,.94),rgba(10,13,16,.82) 55%,rgba(10,13,16,.5))}
+#title .byline{margin:8px 0 0;font:800 15px Archivo,system-ui,sans-serif;letter-spacing:1px;color:#fff;opacity:.92}#title .byline b{color:#f2c14e}
+.btn{min-height:50px;padding:0 28px;border-radius:8px;background:var(--acc);color:#1a0d07;font:800 18px Archivo}
+.btn.alt{background:rgba(255,255,255,.14);color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin-top:28px;font:500 14px/1.3 Archivo;opacity:.92}
+.keys kbd{font:800 12px Archivo;background:rgba(255,255,255,.14);padding:3px 7px;border-radius:4px;white-space:nowrap;justify-self:start}
+.fine{margin-top:18px;font:500 13px Archivo;opacity:.7}
+#loading{font:700 14px Archivo;opacity:.8;margin-bottom:10px}
+/* pausa */
+#pause,#confirm{position:fixed;inset:0;background:rgba(8,10,12,.72);display:none;align-items:center;justify-content:center;z-index:5}
+#pause.show,#confirm.show{display:flex}.dlg{position:fixed;inset:0;background:rgba(8,10,12,.82);display:none;align-items:center;justify-content:center;z-index:40}.dlg.show{display:flex}.dlg>.panel{max-height:calc(100vh - 24px);overflow-y:auto}#confirm{z-index:40}#cambio{position:fixed;inset:0;z-index:95;background:#0b0e12;color:#fff;display:grid;place-content:center;justify-items:center;gap:14px;opacity:0;visibility:hidden;transition:opacity .24s,visibility 0s .24s}#cambio.show{opacity:1;visibility:visible;transition:opacity .24s}#cambio b{font:400 clamp(44px,9vw,84px)/1 Anton,Impact,sans-serif;letter-spacing:.02em}#cambio i{width:150px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent) 0 0/60% 100% no-repeat rgba(255,255,255,.14);animation:cambio 1s linear infinite}#cambio span{font:700 15px Archivo,system-ui,sans-serif;color:#b9c2cc}@keyframes cambio{from{background-position:-150% 0}to{background-position:250% 0}}
+#pause>.panel,#confirm>.panel{max-height:calc(100vh - 24px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.panel{background:#151a1f;border-radius:12px;padding:26px;width:min(380px,calc(100vw - 32px));display:grid;gap:10px}
+.panel h2{margin:0 0 8px;font:400 40px/1 Anton,Impact,sans-serif;letter-spacing:1px}
+.panel .btn{width:100%}
+.panel p{margin:0 0 6px;font:500 15px/1.4 Archivo;opacity:.85}
+#pausebtn{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:var(--panel);font:800 16px Archivo;display:none;pointer-events:auto}
+/* touch */
+.tc{display:none}
+body.touch.playing .tc{display:block}
+body.touch.playing #pausebtn{display:block}
+body.touch #mapwrap{width:132px;height:132px;left:auto;right:16px;top:16px;bottom:auto}
+body.touch #stat{top:12px;left:72px;right:auto;justify-items:start;text-align:left}
+body.touch #money{font-size:28px}
+body.touch #pausebtn{left:16px;top:14px;transform:none}
+body.touch #carbox{right:auto;left:50%;transform:translateX(-50%);bottom:10px;top:auto;min-width:0;padding:6px 12px;display:flex;gap:10px;align-items:center}
+body.touch #carbox #hpbar{width:60px;margin:0}body.touch #speed{font-size:30px}body.touch #station{display:none}
+body.touch #objective{bottom:auto;top:66px;max-width:calc(100vw - 360px);font-size:14px;padding:7px 12px}
+body.touch #notes{top:120px;left:16px;width:min(240px,36vw)}
+/* niente sovrapposizioni in orizzontale: messaggi a destra dei tasti 🎬/telefono e sotto ora e soldi; in auto in alto al centro (il volante è a sinistra) */
+@media (orientation:landscape){body.touch #notes{top:136px;left:72px;width:min(270px,32vw);font-size:13px}body.touch.incar #notes{top:104px;left:50%;transform:translateX(-50%);width:min(300px,36vw)}
+body.touch #gps{max-width:min(300px,calc(100vw - 572px));font-size:13px}body.touch:not(.incar) #gps{left:322px;transform:translateY(-8px);max-width:min(300px,calc(100vw - 470px))}body.touch:not(.incar) #gps.show{transform:none}body.touch #gps span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+body.touch #objective{max-width:min(304px,calc(100vw - 560px))}
+body.touch #timer{top:66px;font-size:28px;padding:4px 12px}body.touch #timer.show~#objective{top:110px}body.touch #timer.show~#hint{top:154px}body.touch.incar #timer.show~#notes{top:150px}
+body.touch.incar #tD{--w:50px}body.touch.incar #tHb{--w:56px}}
+#gps.show~#timer{top:70px}
+/* durante i filmati niente tasti sullo schermo */
+body.cine .tb,body.cine #joy,body.cine #swheel{visibility:hidden!important}
+/* comandi che non servono su elicottero, aereo e barche */
+body.swbarca #swheelI{border:0;box-shadow:none;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -8 116 116'%3E%3Cg stroke='%236b3d20' stroke-width='5.500' stroke-linecap='round'%3E%3Cpath d='M50 50V-2' transform='rotate(0 50 50)'/%3E%3Cpath d='M50 50V-2' transform='rotate(45 50 50)'/%3E%3Cpath d='M50 50V-2' transform='rotate(90 50 50)'/%3E%3Cpath d='M50 50V-2' transform='rotate(135 50 50)'/%3E%3Cpath d='M50 50V-2' transform='rotate(180 50 50)'/%3E%3Cpath d='M50 50V-2' transform='rotate(225 50 50)'/%3E%3Cpath d='M50 50V-2' transform='rotate(270 50 50)'/%3E%3Cpath d='M50 50V-2' transform='rotate(315 50 50)'/%3E%3C/g%3E%3Cg stroke='%238a5530' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M50 7V0' transform='rotate(45 50 50)'/%3E%3Cpath d='M50 7V0' transform='rotate(90 50 50)'/%3E%3Cpath d='M50 7V0' transform='rotate(135 50 50)'/%3E%3Cpath d='M50 7V0' transform='rotate(180 50 50)'/%3E%3Cpath d='M50 7V0' transform='rotate(225 50 50)'/%3E%3Cpath d='M50 7V0' transform='rotate(270 50 50)'/%3E%3Cpath d='M50 7V0' transform='rotate(315 50 50)'/%3E%3C/g%3E%3Cpath d='M50 7V0' stroke='%23ffd65a' stroke-width='9' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='50' r='33' fill='none' stroke='%237a4524' stroke-width='10'/%3E%3Ccircle cx='50' cy='50' r='33' fill='none' stroke='%23a86a3c' stroke-width='3'/%3E%3Ccircle cx='50' cy='50' r='9.500' fill='%23c99a3e'/%3E%3Ccircle cx='50' cy='50' r='4' fill='%23f0d28a'/%3E%3C/svg%3E") center/100% 100% no-repeat;opacity:.94}body.swbarca #swheelI::before,body.swbarca #swheelI::after,body.swbarca #swheelI b{display:none}
+body.inwater #pcCar,body.inair #pcCar,body.inwater #tSigL,body.inwater #tSigR,body.inwater #tCar,body.inwater #tDbW,body.inwater #tDbF,body.inwater #tDbA,body.inwater #tDbR,body.inair #tSigL,body.inair #tSigR,body.inair #tCar,body.inair #tDbW,body.inair #tDbF,body.inair #tDbA,body.inair #tDbR{display:none!important}
+body.inair #tD,body.inair #tH,body.inair #tC,body.inair #tHb,body.inwater #tD,body.inwater #tC,body.inwater #tHb{display:none!important}
+body.touch #hint{bottom:auto;top:110px}
+body.touch #dialog{top:64px;bottom:auto;width:min(560px,calc(100vw - 360px));padding:10px 14px}
+body.touch #dtxt{font-size:15px}
+body.touch .keys{display:none}
+.thelp{display:none;margin-top:18px;font:500 14px/1.4 Archivo;max-width:36ch}
+body.touch .thelp{display:block}
+@media (orientation:portrait){body.touch #mapwrap{width:116px;height:116px}body.touch #carbox{left:16px;transform:none;top:104px}body.touch #dialog{top:auto;bottom:220px;width:calc(100vw - 24px)}body.touch #objective{top:162px;max-width:calc(100vw - 24px)}body.touch #notes{top:214px}body.touch #hint{top:214px}}
+@media (max-height:520px){#title{padding-top:12px;padding-bottom:14px}#title #tagT,#title .thelp{display:none}#title #titleProg{font-size:14px;margin:6px 0 12px;max-width:none}#title .btns .btn{min-height:46px;padding:0 18px;font-size:16px}#title .btns.b2 .btn{min-height:44px;padding:0 13px;font-size:14px}#title h1{font-size:64px}.logo .lw,.logo .l2{font-size:58px}.logo .lt{font-size:24px}#title .sub{margin-top:6px;font-size:12px}.tag{margin:6px 0 14px}.fine{margin-top:10px}.keys{display:none}}
+#joy{position:fixed;left:28px;bottom:28px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35)}
+#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:rgba(255,255,255,.75)}
+.tb{display:none;position:fixed;right:var(--x);bottom:var(--y);width:calc(var(--w,66px) * var(--s,1));height:calc(var(--w,66px) * var(--s,1));border-radius:50%;background:rgba(14,18,22,.55);border:2px solid rgba(255,255,255,.45);font:800 14px Archivo;color:#fff;align-items:center;justify-content:center;flex-direction:column;line-height:1.1;pointer-events:auto;touch-action:none}
+.tb small{font:400 13px Anton,Impact,sans-serif}
+body.touch.playing:not(.incar) .tb.foot,body.touch.playing.incar .tb.car,body.touch.playing .tb.both{display:flex}
+body.lefty .tb{right:auto;left:var(--x)}body.lefty #joy{left:auto;right:28px}
+#tF{--x:20px;--y:26px;--w:88px;font-size:16px}#tR{--x:120px;--y:26px;--w:70px}#tJ{--x:120px;--y:110px;--w:64px}#tW{--x:20px;--y:126px;--w:66px;font-size:12px}#tT{--x:200px;--y:26px;--w:58px;font-size:12px}
+#tE{--x:200px;--y:96px;--w:58px;font-size:20px}
+#tGas{--x:20px;--y:26px;width:calc(78px * var(--s,1));height:calc(132px * var(--s,1));border-radius:16px;font-size:15px;background:repeating-linear-gradient(0deg,rgba(14,18,22,.6) 0 9px,rgba(40,48,56,.6) 9px 12px);overflow:hidden;align-items:flex-end;justify-content:center;padding-bottom:10px}
+#tGas span{position:relative;z-index:1}#gasFill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,rgba(46,200,110,.85),rgba(160,255,120,.55));pointer-events:none}#tGas.on{background:repeating-linear-gradient(0deg,rgba(14,18,22,.6) 0 9px,rgba(40,48,56,.6) 9px 12px);color:#fff}#tBrk{--x:128px;--y:26px;--w:78px;background:rgba(200,60,50,.5)}#tHb{--x:128px;--y:116px;--w:62px;font-size:12px}
+#tH{--x:20px;--y:calc(34px + 136px * var(--s,1));--w:62px;font-size:12px}#tK{--x:214px;--y:26px;--w:58px;font-size:12px}#tQ{--x:214px;--y:96px;--w:58px;font-size:12px}
+#joy{width:calc(160px * var(--s,1));height:calc(160px * var(--s,1))}
+@media (orientation:portrait){#tT{--x:20px;--y:216px}#tE{--x:120px;--y:186px}#tK{--x:20px;--y:216px}#tQ{--x:118px;--y:196px}}
+body.incar #tE{--x:214px;--y:166px}
+#tC{--x:200px;--y:166px;--w:58px;font-size:13px}body.incar #tC{--x:214px;--y:236px}
+@media (orientation:portrait){#tC{--x:190px;--y:186px}body.incar #tC{--x:190px;--y:266px}}
+@media (orientation:portrait){body.incar #tE{--x:118px;--y:266px}}
+.tb.on{background:var(--acc);color:#1a0d07}
+#tG{right:auto;left:16px;bottom:auto;top:118px;--w:44px;font-size:20px}body.lefty #tG{left:auto;right:16px;top:126px}body.touch.playing.incar.lefty #tG{top:124px!important}
+/* tasto Online sullo schermo di gioco: accanto all'occhio (a piedi; in auto lì c'è la mano) */
+#tOn{position:fixed;left:24px;bottom:268px;width:46px;height:46px;border-radius:14px;background:rgba(14,18,22,.7);border:2px solid rgba(255,255,255,.5);color:#fff;font-size:21px;line-height:1;padding:0;display:none;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;z-index:5;touch-action:none}
+body.playing:not(.incar) #tOn{display:flex}body.touch #tOn{left:16px;bottom:auto;top:118px;width:44px;height:44px}body.cine #tOn{visibility:hidden!important}
+#tOn.ask{background:rgba(50,190,220,.9);border-color:#fff;animation:tOnP .6s ease-in-out infinite alternate}@keyframes tOnP{to{transform:scale(1.12)}}
+@media (orientation:portrait){#tG{left:72px;top:176px}}#tD{--x:128px;--y:188px;--w:58px}#tD b{font:400 22px/1 Anton,Impact,sans-serif}#tD small{font:700 9px Archivo}#tD.rev{background:rgba(220,60,50,.75)}
+@media (orientation:portrait){#tD{--x:128px;--y:188px}}
+body.moto #tD{display:none!important}
+#tV{right:auto;left:var(--statR,182px);bottom:auto;top:12px;--w:46px;font-size:20px}body.lefty #tV{left:auto;right:182px}
+@media (orientation:portrait){#tV{left:18px;top:176px}}
+/* volante sullo schermo: in prima persona al posto del joystick */
+#swheel{display:none!important;position:fixed;left:18px;bottom:18px;width:calc(176px * var(--s,1));height:calc(176px * var(--s,1));touch-action:none;pointer-events:auto}
+body.touch.playing.incar.swon #swheel{display:block!important}body.touch.playing.incar.swon #joy{display:none}
+/* manubrio del motorino: barra con le manopole, attacco al centro */
+body.swbike #swheelI{border:0;box-shadow:none;background:none;border-radius:0}
+body.swbike #swheelI::before{left:2%;right:2%;top:44%;height:18px;margin-top:0;border-radius:10px;background:linear-gradient(90deg,#1c1d20 0 17%,rgba(150,156,166,.92) 17% 83%,#1c1d20 83%);box-shadow:0 0 0 2px rgba(255,255,255,.38)}
+body.swbike #swheelI::after{left:50%;top:40%;bottom:auto;height:30%;width:22px;margin-left:-11px;border-radius:8px;background:rgba(40,42,48,.9);box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+body.swbike #swheelI b{top:30%;width:44px;height:16px;margin-left:-22px;border-radius:6px;background:rgba(20,22,26,.92);box-shadow:inset 0 0 0 2px #ffd65a}
+body.lefty #swheel{left:auto;right:18px}
+body.swyoke #swheelI{border:0;box-shadow:none;background:none;border-radius:0}
+body.swyoke #swheelI::before{left:9%;right:9%;top:47%;height:16px;margin-top:0;border-radius:8px;background:rgba(24,26,30,.9);box-shadow:0 0 0 2px rgba(255,255,255,.38)}
+body.swyoke #swheelI::after{left:50%;top:55%;bottom:-6%;width:18px;margin-left:-9px;border-radius:6px;background:rgba(60,64,72,.85);box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+body.swyoke #swheelI b{left:9%;top:22%;width:20px;height:58px;margin-left:0;border-radius:9px;background:rgba(24,26,30,.92);box-shadow:inset 0 0 0 2px #ffd65a,calc(176px * var(--s,1) * .82 - 20px) 0 0 0 rgba(24,26,30,.92)}
+#swheel .yk{display:none;position:absolute;left:50%;transform:translateX(-50%);font:800 11px/1 system-ui,sans-serif;color:rgba(255,255,255,.7);letter-spacing:.06em;text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap}
+#swheel .yk.u{top:-14px}#swheel .yk.d{bottom:-14px}body.swyoke #swheel .yk{display:block}
+#swheelI{position:absolute;inset:0;border-radius:50%;border:15px solid rgba(20,22,26,.78);box-shadow:0 0 0 2px rgba(255,255,255,.4),inset 0 0 0 2px rgba(255,255,255,.25);background:radial-gradient(circle,rgba(30,33,38,.85) 0 17%,transparent 18%)}
+#swheelI::before,#swheelI::after{content:'';position:absolute;background:rgba(20,22,26,.78)}
+#swheelI::before{left:0;right:0;top:50%;height:13px;margin-top:-7px}
+#swheelI::after{left:50%;top:50%;bottom:0;width:13px;margin-left:-7px}
+#swheelI b{position:absolute;left:50%;top:-15px;width:10px;height:15px;margin-left:-5px;background:#ffd65a;border-radius:3px}
+body.fphud #carbox #tacho,body.fphud #carbox #speedrow{display:none}body.touch.fphud #carbox{display:none!important}
+body.fpcar #objective{font-size:12px!important;padding:5px 10px!important;opacity:.82;max-width:min(420px,calc(100vw - 420px))!important}body.fpcar #heatbox{transform:scale(.7);transform-origin:top left;opacity:.85}
+body.fpcar #tGas{border-radius:10px 10px 18px 18px;background:repeating-linear-gradient(0deg,rgba(60,64,70,.8) 0 8px,rgba(28,30,34,.85) 8px 13px)}
+body.fpcar #tBrk{border-radius:12px;width:calc(82px * var(--s,1));background:repeating-linear-gradient(90deg,rgba(60,64,70,.8) 0 8px,rgba(28,30,34,.85) 8px 13px)}
+@media (max-width:760px){body:not(.touch) #objective{max-width:calc(100vw - 48px);bottom:236px}.keys{display:none}}
+#fate{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:5;background:linear-gradient(180deg,transparent 38%,rgba(0,0,0,.55) 44%,rgba(0,0,0,.55) 56%,transparent 62%)}
+#fate.show{display:flex;animation:fateIn .6s ease-out}
+#fate b{font:400 clamp(56px,10vw,132px)/1 Anton,Impact,sans-serif;letter-spacing:.06em;color:#c8332b;-webkit-text-stroke:2px #1a0a08}
+#fate.busted b{color:#eef3f8;-webkit-text-stroke:2px #0d1a2b}
+@keyframes fateIn{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+#phpbar{left:24px;bottom:16px;width:280px;height:8px;border-radius:1px;background:rgba(10,30,14,.75);outline:2px solid rgba(10,12,14,.85);overflow:hidden}
+#php{height:100%;width:100%;background:#58d16b}#php.low{background:#ff3b30}
+#wep{top:20px;right:24px;margin-top:0;display:none}
+#wep.show{display:flex}
+#stat{padding-bottom:0}
+body:not(.touch) #wep{top:148px}
+#wep{gap:10px;align-items:baseline;background:var(--panel);padding:7px 12px;border-radius:6px;font:800 14px Archivo}
+#wammo{font:400 20px/1 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums}
+#cross{left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;display:none}
+#scope{position:fixed;inset:0;pointer-events:none;display:none;z-index:2;background:radial-gradient(circle at 50% 50%,transparent 0,transparent min(38vh,38vw),rgba(0,0,0,.94) calc(min(38vh,38vw) + 2px))}
+#scope.on{display:block}
+#scope i{position:absolute;left:50%;top:50%;width:min(76vh,76vw);height:min(76vh,76vw);transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 0 3px #111,inset 0 0 40px rgba(0,0,0,.6);background:linear-gradient(#111,#111) center/100% 1.5px no-repeat,linear-gradient(90deg,#111,#111) center/1.5px 100% no-repeat}
+#scope i::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#e0362f}
+#cross.show{display:block}
+#cross::before,#cross::after{content:'';position:absolute;background:#fff;border:1px solid rgba(0,0,0,.5)}
+#cross::before{left:10px;top:2px;width:2px;height:18px}#cross::after{top:10px;left:2px;height:2px;width:18px}
+#dmg{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 52%,rgba(220,0,0,.35) 78%,rgba(170,0,0,.75) 100%);box-shadow:inset 0 0 70px rgba(200,0,0,.8);transition:opacity 1.2s ease-out}
+#dmg.on{opacity:.4;transition:opacity .4s ease-out}
+#dnums{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:6}#dnums div{position:absolute;left:0;top:0;font:900 20px 'Archivo',system-ui,sans-serif;text-shadow:0 2px 0 #000,0 0 5px #000;white-space:nowrap;will-change:transform}#dnums div.hd{font-size:26px}
+#hitx{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;opacity:0;z-index:6}#hitx.on{opacity:1}
+#hitx::before,#hitx::after{content:'';position:absolute;left:12px;top:0;width:2px;height:26px;background:#fff;transform:rotate(45deg);box-shadow:0 0 2px #000}#hitx::after{transform:rotate(-45deg)}#hitx.head::before,#hitx.head::after{background:#ffd84a}
+#says{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.say{position:absolute;left:0;top:0;background:#fff;color:#14181c;font:700 13px/1.25 Archivo;padding:5px 9px;border-radius:8px;white-space:nowrap}.say b{display:block;font:800 10px Archivo;color:#c2410c;margin-bottom:1px}
+#bigmap{position:fixed;inset:0;background:#143a57;display:none;z-index:6}
+#bigmap.show{display:block}
+#bigmapc{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#maptop{position:absolute;top:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 20px)}
+#maptop .btn{min-height:40px;padding:0 14px;font-size:14px}
+#maptop .btn.alt{background:rgba(18,26,38,.92);border:1px solid rgba(255,255,255,.18)}
+#maphint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font:700 12px/1.3 Archivo;color:#fff;background:rgba(10,14,18,.78);padding:7px 14px;border-radius:14px;max-width:78vw;text-align:center;pointer-events:none;transition:opacity .5s}#maphint.via{opacity:0}
+.legend{position:absolute;left:10px;top:10px;display:none;flex-direction:column;gap:2px;width:min(286px,calc(100vw - 20px));font:700 14px Archivo;color:#fff;background:rgba(10,14,18,.93);padding:10px;border-radius:14px;max-height:calc(100dvh - 20px);box-sizing:border-box;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:2}
+.legend.show{display:flex}.legend p{margin:0 4px 4px;font-size:12px;color:#aab6c2}
+.legend button{font:inherit;color:#fff;background:none;border:0;text-align:left;display:flex;align-items:center;gap:10px;width:100%;cursor:pointer;touch-action:manipulation;flex:none}
+.legend .lc{min-height:40px;margin-top:6px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.08);border-left:5px solid #5a6470}.legend .lc.on{border-left-color:var(--c)}.legend .lc b{flex:1;font-weight:900}.legend .lc u{width:36px;height:20px;border-radius:10px;background:#4a535e;position:relative}.legend .lc u:after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}.legend .lc.on u{background:var(--c)}.legend .lc.on u:after{left:18px}
+.legend .lv{min-height:40px;padding:0 6px;border-radius:9px}.legend .lv:active{background:rgba(255,255,255,.14)}@media(hover:hover){.legend .lv:hover{background:rgba(255,255,255,.1)}}.legend .lv span{flex:1;min-width:0;line-height:1.15}.legend .lv small{color:#aab6c2;font-size:12px;white-space:nowrap}
+@media (orientation:portrait){.legend{top:64px;max-height:calc(100dvh - 80px)}}
+#ctrl{display:none;grid-template-columns:auto 1fr;max-height:46vh;overflow:auto;margin:0 0 6px}
+#ctrl.show{display:grid}
+body.touch.playing #mapwrap{pointer-events:auto;cursor:pointer}
+body.touch #phpbar{left:auto;right:16px;top:154px;bottom:auto;width:132px}
+body.touch #wep{display:none!important}
+
+@media (orientation:portrait){body.touch #phpbar{width:116px;top:138px}}
+#parbar{left:24px;bottom:20px;width:190px;height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden;display:none}
+#parbar.show{display:block}#fiato{left:24px;bottom:28px;width:280px;height:5px;border-radius:3px;background:rgba(10,14,20,.7);overflow:hidden;visibility:hidden}#fiato.show{visibility:visible}#fiato div{height:100%;width:100%;background:#ffc83d;border-radius:3px}#fiato.low div{background:#ff6b3d}body.incar #fiato,body.cine #fiato,body.photomode #fiato{visibility:hidden}body.touch #fiato{left:auto;right:16px;top:169px;bottom:auto;width:132px}@media (max-height:430px){body.touch #fiato{width:104px;top:134px}}@media (orientation:portrait){body.touch #fiato{width:116px;top:153px}}#tR.corre{background:rgba(255,107,61,.6)!important;border-color:#fff!important}#par{height:100%;width:0;background:#4aa3ff}
+body.touch #parbar{left:auto;right:16px;top:162px;bottom:auto;width:132px}
+#shop{position:fixed;inset:0;background:rgba(8,10,12,.78);display:none;align-items:center;justify-content:center;z-index:6}
+#shop.show{display:flex}
+.shoppanel{width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+#shopmoney{font:400 26px/1 Anton,Impact,sans-serif;color:#9be37a;margin:0 0 4px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}
+.srow b{display:block;font:800 16px Archivo}.srow span{font:500 14px Archivo;opacity:.75}
+.sbuy{min-height:44px;padding:0 16px;border-radius:8px;background:var(--acc);color:#1a0d07;font:800 15px Archivo;white-space:nowrap}
+.sbuy:disabled{background:rgba(255,255,255,.14);color:rgba(255,255,255,.7);cursor:default}
+#hint.act{pointer-events:auto;cursor:pointer}
+@media (orientation:portrait){body.touch #parbar{width:116px;top:146px}}
+#panel{position:fixed;inset:0;background:rgba(8,10,12,.78);display:none;align-items:center;justify-content:center;z-index:7}#panel.show{display:flex}
+.pmoney{font:700 15px Archivo;color:#9be37a}#ptabs{display:flex;gap:6px;flex-wrap:wrap}.ptab{min-height:40px;padding:0 14px;border-radius:8px;background:rgba(255,255,255,.1);font:800 13px Archivo}.ptab.on{background:#fff;color:#111}
+.stock{grid-template-columns:minmax(0,1fr) auto auto}.sbtns{display:flex;gap:6px;flex-wrap:wrap}.sbtns.wide{margin:8px 0}.sbtns .sbuy{padding:0 12px}.sbuy.alt2{background:rgba(255,255,255,.16);color:#fff}
+.srow em{font-style:normal;font-weight:800}.srow em.up{color:#58d16b}.srow em.dn{color:#ff6b5f}.pnote{font:500 13px/1.4 Archivo;opacity:.75;margin:8px 0}
+#watch{left:24px;bottom:228px;background:#101317;border:2px solid #3a3f46;border-radius:12px;padding:6px 10px;font:800 14px Archivo;font-variant-numeric:tabular-nums;display:none}#watch.show{display:block}
+body.touch #watch{left:16px;bottom:auto;top:110px}
+@media (max-width:600px){.stock{grid-template-columns:minmax(0,1fr)}.stock svg{display:none}}
+#acts{display:none}#acts.show{display:block;max-height:42vh;overflow:auto}#ctrlbox{display:none;max-height:52vh;overflow:auto;gap:8px}#ctrlbox.show{display:grid}.keyhead{font:700 13px Archivo;opacity:.8;margin:6px 0 0}#keylist{display:grid;gap:4px}.krow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;font:600 14px Archivo}.krow button{min-height:40px;min-width:110px;border-radius:8px;background:rgba(255,255,255,.12);font:800 13px Archivo}.krow button.wait{background:var(--acc);color:#1a0d07}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* schermata di caricamento: pannelli a fumetto con i personaggi */
+#loader{position:fixed;inset:0;z-index:60;overflow:hidden;background:linear-gradient(160deg,#1b1030 0%,#4a1d3f 45%,#c2512e 85%,#f2a23c 100%);display:flex;flex-direction:column;color:#fff;transition:opacity .7s;cursor:pointer;user-select:none}
+#loader::before{content:"";position:absolute;inset:0;background:radial-gradient(rgba(0,0,0,.22) 1.2px,transparent 1.6px) 0 0/7px 7px;pointer-events:none}
+#loader.out{opacity:0;pointer-events:none}
+#ldLogo{position:relative;padding:min(3vh,22px) min(4vw,40px) 0}#ldLogo img{display:block;height:clamp(84px,min(20vw,25vh),210px);width:auto}
+#ldPanels{position:relative;flex:1;display:flex;gap:min(1.6vw,14px);padding:min(2vh,16px) min(4vw,40px);min-height:0}
+.ldp{position:relative;flex:1;clip-path:polygon(9% 0,100% 0,91% 100%,0 100%);overflow:hidden;box-shadow:inset 0 0 0 4px #111;background:var(--bg)}
+.ldp::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,rgba(255,255,255,.35),transparent 60%),radial-gradient(rgba(0,0,0,.25) 1.4px,transparent 1.8px) 0 0/9px 9px}
+.ldp::after{content:"";position:absolute;inset:0;border:4px solid #111;clip-path:inherit;pointer-events:none}
+.ldp img{position:absolute;left:50%;top:1.5%;width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:translateX(-50%) translateY(0) scale(1);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s;filter:drop-shadow(0 0 2px #111)}
+.ldp.swap img{opacity:0;transform:translateX(-50%) translateY(6%) scale(.96)}
+.ldp.pop img{animation:ldpop .45s ease-out}@keyframes ldpop{from{opacity:.25;transform:translateX(-50%) translateY(6%) scale(.96)}}
+.ldp .nm{position:absolute;left:12%;bottom:7%;transform:rotate(-4deg);background:#111;color:#fff;font:400 clamp(13px,min(2.2vw,3.2vh),24px) Anton,Impact,sans-serif;letter-spacing:.08em;padding:.18em .55em;border:2px solid #fff}
+.ldp .nm small{display:block;font:700 .5em Archivo,Arial,sans-serif;letter-spacing:.06em;color:#f2c14e;text-transform:uppercase}
+#ldBottom{position:relative;padding:0 min(4vw,40px) min(3vh,22px)}
+#ldTip{font:700 clamp(13px,1.6vw,15px)/1.35 Archivo,Arial,sans-serif;opacity:.95;min-height:2.7em;max-width:900px}
+#ldTip b{color:#f2c14e}
+#ldBar{height:8px;background:rgba(0,0,0,.45);border:2px solid #111;margin-top:8px;overflow:hidden}
+#ldBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2c14e,#ff6b3d);transition:width .5s}
+#ldStat{display:flex;justify-content:space-between;font:800 12px Archivo,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-top:6px;opacity:.9}
+#ldGo{display:none;color:#f2c14e;animation:ldp 2.6s ease-in-out infinite}
+#loader.ready #ldGo{display:none}
+@keyframes ldp{50%{opacity:.35}}
+/* in orizzontale: a sinistra logo e consiglio, a destra i personaggi a tutta altezza, senza spazi vuoti */
+@media (orientation:landscape){#loader{display:grid;grid-template-columns:clamp(170px,25vw,420px) 1fr;grid-template-rows:minmax(0,1fr) auto}
+#ldLogo{display:flex;flex-direction:column;justify-content:center;gap:min(3.4vh,26px);padding:min(3vh,22px) 0 min(1vh,8px) max(min(3vw,34px),env(safe-area-inset-left))}#ldLogo img{height:auto;width:100%;max-height:52vh;object-fit:contain;object-position:center}
+#ldTip{font-size:clamp(12px,min(1.75vw,3.7vh),21px);min-height:5.4em;border-left:4px solid #f2c14e;padding:.1em 0 .1em .75em}
+#ldPanels{gap:0;padding:min(3vh,22px) max(min(3vw,34px),env(safe-area-inset-right)) min(1.6vh,12px) min(2vw,26px)}.ldp{margin-left:-1.6vw;clip-path:polygon(13% 0,100% 0,87% 100%,0 100%)}.ldp:first-child{margin-left:0}
+.ldp .nm{left:9%;bottom:6%;max-width:80%}
+#ldBottom{grid-column:1/3}}
+@media (orientation:landscape) and (max-aspect-ratio:17/10){.ldp:nth-child(4){display:none}}
+@media (orientation:portrait){#ldLogo{display:flex;flex-direction:column;align-items:center;gap:1.6vh;text-align:center}#ldLogo img{height:auto;width:min(58vw,32vh)}#ldPanels{flex:1 1 auto;flex-wrap:wrap;gap:1.2vh 0;padding-top:1.6vh;padding-bottom:1.6vh}.ldp{flex:1 1 46%;height:calc(50% - .6vh)}.ldp:nth-child(even){margin-left:-5vw}}
+#gps{position:absolute;top:12px;left:50%;transform:translateX(-50%) translateY(-8px);display:flex;align-items:center;gap:10px;background:rgba(14,22,34,.86);border:1px solid rgba(124,200,255,.5);border-radius:10px;padding:6px 14px 6px 8px;font:700 14px Archivo,Arial;color:#fff;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:min(80vw,460px)}
+#gps.show{opacity:1;transform:translateX(-50%)}
+#gps b{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:#2e8fd6;font:800 22px/1 Arial;flex:none}
+#gps em{font-style:normal;font-weight:800;color:#7cc8ff;margin-left:4px;white-space:nowrap}
+/* missioni compatte in auto: tutto in alto o di lato, la strada resta libera (soprattutto in prima persona) */
+body.incar #big{top:60px}body.incar #bigt{font-size:clamp(18px,2.6vw,28px)!important;padding:3px 12px;background:rgba(14,18,22,.5);border-radius:8px;display:inline-block}body.incar #bigs{font-size:12px;margin-top:3px}
+body.incar #objective{top:62px!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;max-width:min(380px,42vw)!important;font-size:11.5px!important;padding:4px 10px!important;opacity:.86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.incar:has(#big.show) #objective{opacity:0}
+body.incar #dialog{top:auto!important;bottom:184px!important;width:min(560px,64vw)!important;padding:6px 12px 5px!important;background:rgba(14,18,22,.68)!important}body.incar #dtxt{font-size:13px!important}body.incar #dwho{font-size:10px!important}
+body:not(.touch).incar #dialog{bottom:96px!important}
+body.incar #timer{top:88px!important;left:72px!important;transform:none!important;font-size:20px!important;padding:2px 9px!important}
+body:not(.touch).incar #timer{left:24px!important;top:64px!important}
+body.incar #notes{top:124px!important;bottom:auto!important;left:72px!important;transform:none!important;width:min(250px,28vw)!important;font-size:12px!important;gap:5px!important;opacity:.92}
+body.incar #notes>*{padding:5px 9px!important;font-size:12px!important;line-height:1.25!important}
+body.incar #notes>*:not(:nth-last-child(-n+2)){display:none!important}
+body:not(.touch).incar #notes{left:24px!important;top:104px!important}
+body.fpcar #limit{display:none!important}
+body.touch.fpcar .tb.car{opacity:.72}
+body.incar #chapCard .bar{height:5vh!important}body.incar #chapCard .h{font-size:clamp(24px,4.2vw,46px)!important}body.incar #chapCard .tx{top:18%!important}
+/* vita dell'auto ben visibile in alto a sinistra (su telefono), sotto ora e soldi */
+#chp{display:none;align-items:center;gap:6px;left:72px;top:88px;background:rgba(14,18,22,.72);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:3px 9px 3px 6px;font:800 13px Archivo;color:#fff;pointer-events:none}
+#chp i{font-style:normal;font-size:15px}#chp b{display:block;width:74px;height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}#chp s{display:block;height:100%;width:100%;background:#3ddc6a;border-radius:4px;transition:width .25s}
+#chp em{font-style:normal;min-width:28px;text-align:right;font-variant-numeric:tabular-nums}#chp.mid s{background:#ffc531}#chp.low s{background:#ff3b30}#chp.low{animation:chpBlink 2.4s ease-in-out infinite;border-color:#ff3b30}
+@keyframes chpBlink{50%{background:rgba(120,14,14,.8)}}
+body.touch.playing.incar #chp{display:flex}body.touch.incar #heatbox{position:fixed;left:146px;top:12px;padding:5px 7px;transform:none;opacity:1;flex-wrap:nowrap;gap:4px}body.touch.incar #heat{gap:1px}body.touch.incar #heat i{font-size:15px}body.touch.incar #heatbox.rec #heatrec{display:none}body.touch.incar #heatbox.rec #heat i.on{color:#ffb020}body.touch.incar #carbox #hpbar{display:none}
+body.incar #watch{display:none!important}
+body.touch.incar #timer{top:88px!important;left:232px!important}
+body.touch.incar #notes{top:116px!important}
+body.touch.incar #notes>*:not(:last-child){display:none!important}
+body.incar #objective{max-width:min(380px,30vw)!important}
+body.touch.incar #gps{left:auto;right:158px;transform:translateY(-8px);max-width:calc(100vw - 480px)}body.touch.incar #gps.show{transform:none}
+/* a piedi su telefono: l'orologio smart sotto i soldi (prima finiva sotto il tasto 🌐) e la missione su una riga */
+body.touch #watch{left:72px!important;top:88px!important;padding:3px 9px;font-size:13px}
+body.touch:not(.incar) #objective{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(430px,46vw,calc(100vw - 480px))!important;font-size:13px!important;padding:5px 11px!important}
+/* schermi bassi (telefoni stretti in orizzontale): minimappa più piccola, così non finisce sotto i tasti dell'auto */
+@media (max-height:430px){body.touch #mapwrap{width:104px;height:104px;top:10px}body.touch #phpbar{width:104px;top:120px}body.touch.incar #chp{top:84px}body.touch.incar #timer{top:84px!important}body.touch.incar #notes{top:112px!important}body.touch.incar #gps{right:128px}}
+#objective{pointer-events:auto;cursor:pointer}body.objMini #objective{max-width:44px!important;font-size:0!important;padding:6px 10px!important}body.objMini #objective:before{content:'🎯';font-size:18px}
+</style>
+<link rel="preload" as="image" href="img-studio.webp" fetchpriority="high"><link rel="preload" as="image" href="img-jeff.webp" fetchpriority="high"><link rel="preload" as="image" href="img-sofia.webp" fetchpriority="high"><link rel="preload" as="image" href="img-eroe.webp" fetchpriority="high"><link rel="preload" as="image" href="img-conte.webp" fetchpriority="high"><link rel="preload" as="image" href="img-agente.webp" fetchpriority="high"><link rel="preload" as="image" href="img-volpe.webp" fetchpriority="high">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icona-192.png"><script src="app-visore.js" defer></script></head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud" id="mapwrap"><canvas id="minimap"></canvas></div>
+<div class="hud" id="gps"><b id="gpsArr">↑</b><span id="gpsTxt"></span><em id="gpsTot"></em></div>
+<div class="hud" id="phpbar"><div id="php"></div></div>
+<div class="hud" id="parbar"><div id="par"></div></div>
+<div class="hud" id="fiato"><div></div></div>
+<div class="hud" id="wep"><span id="wname">Pugni</span><span id="wammo"></span></div>
+<div class="hud" id="cross"></div>
+<div id="scope"><i></i></div>
+<div id="dmg"></div><div id="dnums"></div><div id="hitx"></div>
+<div id="says"></div>
+<div id="bigmap"><canvas id="bigmapc"></canvas>
+  <div class="legend" id="mapleg"></div>
+  <div id="maptop"><button class="btn alt" id="mapleg-b">Legenda</button><button class="btn alt" id="mapcenter">Centra</button><button class="btn alt" id="mapwp">Togli meta</button><button class="btn" id="closemap">Chiudi mappa</button></div>
+  <div id="maphint">Tocca un posto: il navigatore ti ci porta · due dita per lo zoom</div></div>
+<div class="hud" id="stat">
+  <div id="clock">17:24</div>
+  <div id="money">€ 300</div>
+  <div id="heatbox"><div id="heat"><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="heatrec">SCHEDATO</span><div id="recog" title="Ti stanno riconoscendo"><i></i></div></div>
+</div>
+<div class="hud" id="chp"><i>🚗</i><b><s id="chpf"></s></b><em id="chpn">100</em></div>
+<div class="hud" id="carbox">
+  <div id="limit" aria-label="Limite di velocità"></div>
+  <canvas id="tacho" width="260" height="96" aria-label="Contagiri"></canvas>
+  <div id="speedrow"><span id="speed">0</span><small>km/h</small></div>
+  <div id="hpbar"><div id="hp"></div></div>
+  <div id="station">Radio Scirocco 96.2</div>
+</div>
+<div class="hud" id="timer"></div>
+<div class="hud" id="raceinfo"></div>
+<div class="hud" id="objective"></div>
+<div class="hud" id="hint"></div>
+<div class="hud" id="notes"></div>
+<div id="big"><div id="bigt"></div><div id="bigs"></div></div>
+<div id="fate"><b id="fateT"></b></div>
+<div id="dialog"><div id="dwho"></div><div id="dtxt"></div><div id="dnext">Invio o tocca per continuare</div></div>
+<div id="fade"></div>
+
+<div class="tc" id="joy"><div id="knob"></div></div>
+<button class="tb foot" id="tF" data-k="TouchFire" aria-label="Attacca o spara">Spara</button>
+<button class="tb foot" id="tW" data-k="TouchWep" aria-label="Cambia arma">Arma</button>
+<button class="tb foot" id="tJ" data-k="T_salta" aria-label="Salta">Salto</button>
+<button class="tb foot" id="tR" data-k="TouchRun" aria-label="Corri">Corri</button>
+<button class="tb foot" id="tT" data-k="T_parla" aria-label="Parla">Parla</button>
+<button class="tb both" id="tE" data-k="T_entra" aria-label="Sali, scendi o interagisci">⏏</button>
+<button class="tb both" id="tC" data-k="T_abbassati" aria-label="Abbassati in auto o accovacciati">Giù</button>
+<button class="tb car" id="tGas" data-k="TouchGas" aria-label="Acceleratore: più in alto premi, più acceleri"><i id="gasFill"></i><span>GAS</span></button>
+<button class="tb car" id="tBrk" data-k="TouchBrake" aria-label="Freno e retromarcia">Freno</button>
+<button class="tb car" id="tHb" data-k="TouchHb" aria-label="Freno a mano">Mano</button>
+<button class="tb car" id="tH" data-k="T_clacson" aria-label="Clacson">Clacson</button>
+<button class="tb car" id="tK" data-k="T_lavoro" aria-label="Lavoro">Lavoro</button>
+<button class="tb car" id="tQ" data-k="T_radio" aria-label="Radio">Radio</button>
+<button class="tb car" id="tN" data-k="T_cinema" aria-label="Telecamera cinema">🎬</button>
+<button class="tb both" id="tV" data-k="T_visuale" aria-label="Cambia visuale, anche in prima persona">👁</button>
+<button id="tOn" aria-label="Passa alla modalità Online">🌐</button>
+<button class="tb car" id="tG" data-k="T_gesto" aria-label="Gesti dal finestrino e passeggero">✋</button>
+<button class="tb car" id="tD" data-k="T_marcia" aria-label="Marcia: avanti o retromarcia"><b id="tDg">D</b><small>marcia</small></button>
+<button class="tb foot gunb" id="tRl" data-k="T_ricarica" aria-label="Ricarica l'arma">↻<small>ricarica</small></button>
+<button class="tb foot gunb" id="tMira" data-k="T_miraT" aria-label="Mira: tocca per attivarla o toglierla">🎯<small>mira</small></button>
+<button class="tb car" id="tSigL" data-k="T_frecciaSx" aria-label="Freccia a sinistra">⬅</button>
+<button class="tb car" id="tCar" data-k="T_menuAuto" aria-label="Comandi dell'auto">🚘</button>
+<button class="tb car" id="tSigR" data-k="T_frecciaDx" aria-label="Freccia a destra">➡</button>
+<button class="tb car" id="tBack" data-k="T_dietro" aria-label="Guarda dietro">👀</button>
+<button class="tb car" id="tDbW" data-k="TouchWep" aria-label="Cambia arma in auto">🔄<small>arma</small></button>
+<button class="tb car gunb" id="tDbF" data-k="TouchFire" aria-label="Sporgiti e spara">🔫<small>spara</small></button>
+<button class="tb car gunb" id="tDbA" data-k="T_miraT" aria-label="Mira dall'auto: tocca per attivarla o toglierla">🎯<small>mira</small></button>
+<button class="tb car gunb" id="tDbR" data-k="T_ricarica" aria-label="Ricarica">↻</button>
+<div class="tc" id="swheel" aria-label="Volante: giralo col dito"><i id="swheelI"><b></b></i><span class="yk u">▲ SPINGI</span><span class="yk d">▼ TIRA</span></div>
+<button id="pausebtn" aria-label="Pausa">II</button>
+
+<div id="loader">
+  <div id="ldLogo"><img class="logoI" alt="Grand Theft Scrauso" src="img-logo.svg"><div id="ldTip"></div></div>
+  <script>/* dal 1 dicembre al 6 gennaio il logo di Natale, poi torna da solo quello di sempre */(function(){var d=new Date(),m=d.getMonth();window.__natale=m===11||(m===0&&d.getDate()<7);function f(){if(window.__natale)document.querySelectorAll(".logoI").forEach(function(e){e.src="img-neon-natale.webp"})}f();document.addEventListener("DOMContentLoaded",f)})()</script>
+  <div id="ldPanels">
+    <div class="ldp" style="--bg:#1f8a8a"><img alt=""><div class="nm"></div></div>
+    <div class="ldp" style="--bg:#b0308a"><img alt=""><div class="nm"></div></div>
+    <div class="ldp" style="--bg:#e0841f"><img alt=""><div class="nm"></div></div>
+    <div class="ldp" style="--bg:#3d63b8"><img alt=""><div class="nm"></div></div>
+  </div>
+  <div id="ldBottom">
+    <div id="ldBar"><i></i></div>
+    <div id="ldStat"><span id="ldTxt">Carico il motore…</span><span id="ldGo">Tocca per continuare</span><span id="ldPct">0%</span></div>
+  </div>
+</div>
+<!-- intro all'avvio: avviso salute e logo dello studio (nome e logo inventati) -->
+<style>
+#intro{position:fixed;inset:0;z-index:100;background:#000;color:#fff;font-family:Archivo,Arial,sans-serif;overflow:hidden;transition:opacity 1.3s ease-in;touch-action:none;user-select:none;-webkit-user-select:none}
+#intro.out{opacity:0;pointer-events:none}
+#inWarn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,48px);padding:clamp(14px,4vh,40px) clamp(18px,6vw,80px);box-sizing:border-box;transition:opacity .6s;animation:inFade .8s ease-out}
+#inWarn.gone{opacity:0;pointer-events:none}
+@keyframes inFade{from{opacity:0}}
+#inWarn .age{flex:none;width:clamp(78px,13vh,120px);aspect-ratio:1/1.18;border:3px solid #fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#c62828;box-shadow:inset 0 0 0 5px #000}
+#inWarn .age b{font:400 clamp(44px,8vh,72px)/.9 Anton,Impact,sans-serif;letter-spacing:.02em}
+#inWarn .age span{font:800 clamp(10px,1.8vh,14px) Archivo,Arial;letter-spacing:.2em;margin-top:4px}
+#inWarn .tx{max-width:760px}
+#inWarn h2{margin:0;font:400 clamp(22px,4.6vh,38px)/1 Anton,Impact,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+#inWarn h3{margin:4px 0 12px;font:800 clamp(12px,2.2vh,16px) Archivo,Arial;letter-spacing:.18em;text-transform:uppercase;color:#ffb020}
+#inWarn p{margin:0 0 8px;font:500 clamp(11px,2.1vh,15px)/1.45 Archivo,Arial;opacity:.88}
+#inWarn p b{color:#fff;opacity:1}
+#inWarn .desc{margin-top:10px;font:700 clamp(10px,1.8vh,12px) Archivo,Arial;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+#inWarn .go{position:absolute;bottom:clamp(10px,3vh,26px);left:0;right:0;text-align:center;font:800 12px Archivo,Arial;letter-spacing:.3em;text-transform:uppercase;opacity:0;transition:opacity .5s}
+#inWarn.ready .go{opacity:.75;animation:inPulse 2.8s ease-in-out infinite .5s}
+@keyframes inPulse{50%{opacity:.25}}
+@media (orientation:portrait){#inWarn{flex-direction:column;text-align:center}}
+#inLogo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.6vh}
+#inLogo.play{display:flex}
+#inLogo .beam{position:absolute;left:-10%;top:50%;height:3px;width:120%;margin-top:-1px;transform:scaleX(0);background:linear-gradient(90deg,transparent,#ffe2b0,#fff,#ffe2b0,transparent);box-shadow:0 0 18px 4px rgba(255,190,110,.7);animation:inBeam 1.6s cubic-bezier(.2,.8,.2,1) forwards;will-change:transform,opacity}
+@keyframes inBeam{0%{transform:scaleX(0);opacity:1}45%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1) scaleY(3);opacity:0}}
+#inLogo .emb{position:relative;height:min(58vh,64vw);aspect-ratio:592/742;opacity:0;animation:inEmb 1.6s cubic-bezier(.15,1.2,.3,1) .45s forwards,inPush 7.2s linear 2.05s forwards;will-change:transform,opacity}
+#inLogo .emb::before{content:'';position:absolute;left:50%;top:50%;width:200%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(closest-side,rgba(130,110,255,.5),rgba(190,60,230,.18) 55%,rgba(190,60,230,.06) 78%,transparent 100%);opacity:0;animation:inGlow 2.6s ease-out .5s forwards,inGlowP 3.2s ease-in-out 3.1s infinite}
+@keyframes inGlowP{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes inGlow{0%{opacity:0;transform:scale(.6)}30%{opacity:1;transform:scale(1.15)}100%{opacity:.7;transform:scale(1)}}
+#inLogo .emb img{width:100%;height:100%;display:block;position:relative;border-radius:6px;-webkit-user-drag:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 96%,transparent),linear-gradient(to right,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 96%,transparent),linear-gradient(to right,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+/* i raggi del logo sfumano nel nero invece di finire tagliati sul bordo */
+#inLogo .shine{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 96%,transparent),linear-gradient(to right,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 96%,transparent),linear-gradient(to right,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+#inLogo .shine{position:absolute;inset:0 0 20% 0;overflow:hidden;pointer-events:none;mix-blend-mode:screen;border-radius:6px}
+#inLogo .shine i{position:absolute;top:-10%;bottom:-10%;left:0;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.85) 50%,transparent);transform:translateX(-120%) skewX(-12deg);animation:inShine 7s ease-in-out 1.9s forwards;will-change:transform}
+@keyframes inPush{from{transform:scale(1)}to{transform:scale(1.07)}}
+@keyframes inEmb{0%{opacity:0;transform:scale(1.9)}55%{opacity:1;transform:scale(.96)}100%{opacity:1;transform:scale(1)}}
+@keyframes inShine{0%{transform:translateX(-120%) skewX(-12deg)}22%{transform:translateX(260%) skewX(-12deg)}22.1%,62%{transform:translateX(-120%) skewX(-12deg)}84%,100%{transform:translateX(260%) skewX(-12deg)}}
+#inLogo .nm{font:400 clamp(22px,6.5vh,54px)/1 Anton,Impact,sans-serif;letter-spacing:.22em;opacity:0;transform:scaleX(1.6);animation:inName 2.2s cubic-bezier(.2,.8,.2,1) 1.6s forwards;white-space:nowrap;will-change:transform,opacity}
+#inLogo .nm i{font-style:normal;color:#ff7a2f}
+@keyframes inName{to{transform:scaleX(1);opacity:1}}
+#inLogo .nm{order:0}#inLogo .emb{order:1}#inLogo .by{order:2}
+#inLogo .by{font:700 clamp(10px,1.8vh,13px) Archivo,Arial;letter-spacing:.35em;text-transform:uppercase;opacity:0;animation:inFade2 1.4s ease-out 3s forwards}
+@keyframes inFade2{to{opacity:.65}}
+#inLogo .grain{position:absolute;inset:-50%;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:none}
+@keyframes inGrain{0%{transform:translate(0,0)}25%{transform:translate(-7%,4%)}50%{transform:translate(5%,-6%)}75%{transform:translate(-3%,7%)}}
+#inLogo .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.85) 100%)}
+</style>
+<div id="intro">
+  <div id="inWarn">
+    <div class="age"><b>13</b><span>ANNI +</span></div>
+    <div class="tx">
+      <h2>Avvertenza sulla salute</h2>
+      <h3>Fotosensibilità ed epilessia</h3>
+      <p>Alcune persone possono avere crisi epilettiche o perdere i sensi guardando luci lampeggianti, esplosioni, flash o immagini che cambiano in fretta, come quelle dei videogiochi, anche se non gli è mai successo prima.</p>
+      <p>Se mentre giochi senti giramenti di testa, vista annebbiata, scatti agli occhi o ai muscoli, confusione o perdita dei sensi, <b>smetti subito di giocare</b> e avvisa un adulto o un medico.</p>
+      <p>Gioca in una stanza illuminata, non troppo vicino allo schermo, e fai una pausa ogni ora.</p>
+      <div class="desc">Contiene: violenza in stile cartoon · armi</div>
+    </div>
+    <div class="go">Tocca per continuare</div>
+  </div>
+  <div id="inLogo">
+    <div class="beam"></div>
+    <div class="nm">DAN_FAKEPRIME</div>
+    <div class="emb"><img src="img-studio.webp" alt="Dan_fakePrime Studios" draggable="false"><div class="shine"><i></i></div></div>
+    <div class="by">presenta</div>
+    <div class="vig"></div><div class="grain"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const I = document.getElementById('intro'), W = document.getElementById('inWarn'), Lg = document.getElementById('inLogo');
+  let doneRes; window.introDone = new Promise((r) => { doneRes = r; });
+  if (!I) { doneRes(); return; }
+  let skip = false; try { skip = !!sessionStorage.getItem('gtsGo'); } catch (e) { /* */ }
+  if (skip) { I.remove(); doneRes(); return; }
+  let stage = 0, ac = null, tL = 0;
+  // colpo di basso e fruscio quando appare il logo (solo se il telefono lascia suonare)
+  const boom = () => {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime + 0.32, out = ac.createGain(); out.gain.value = 0.55; out.connect(ac.destination);
+      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(38, t + 1.2);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(1, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2); o.connect(g).connect(out); o.start(t); o.stop(t + 2.3);
+      const n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * 1.2, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+      const f = ac.createBiquadFilter(), gn = ac.createGain(); f.type = 'bandpass'; f.frequency.setValueAtTime(400, t - 0.3); f.frequency.exponentialRampToValueAtTime(5000, t + 0.6); gn.gain.value = 0.25;
+      n.buffer = b; n.connect(f).connect(gn).connect(out); n.start(t - 0.3);
+      for (const [fq, dl] of [[220, 0.75], [330, 0.8], [440, 0.85]]) { const s2 = ac.createOscillator(), g2 = ac.createGain(); s2.type = 'triangle'; s2.frequency.value = fq; g2.gain.setValueAtTime(0.0001, t + dl); g2.gain.exponentialRampToValueAtTime(0.08, t + dl + 0.1); g2.gain.exponentialRampToValueAtTime(0.0001, t + dl + 2.2); s2.connect(g2).connect(out); s2.start(t + dl); s2.stop(t + dl + 2.3); }
+    } catch (e) { /* niente audio: va bene lo stesso */ }
+  };
+  const end = () => { if (stage >= 2) return; stage = 2; I.classList.add('out'); setTimeout(() => { I.remove(); doneRes(); }, 1350); try { if (ac) setTimeout(() => ac.close(), 2600); } catch (e) { /* */ } };
+  const logo = () => { if (stage >= 1) return; stage = 1; tL = performance.now(); W.classList.add('gone'); setTimeout(() => { Lg.classList.add('play'); boom(); requestAnimationFrame(() => requestAnimationFrame(() => { tL = performance.now(); setTimeout(end, 9200); })); }, 550); };
+  // i tempi partono quando l'avviso è davvero sullo schermo (mentre il gioco carica il telefono può essere lento)
+  let auto = null, shown = 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => { shown = performance.now(); setTimeout(() => W.classList.add('ready'), 800); auto = setTimeout(logo, 4200); }));
+  I.addEventListener('pointerup', (e) => { e.stopPropagation(); if (stage === 0) { if (!shown || performance.now() - shown < 700) return; clearTimeout(auto); logo(); } else if (stage === 1 && performance.now() - tL > 2500) end(); });
+  I.addEventListener('pointerdown', (e) => e.stopPropagation());
+  addEventListener('keydown', (e) => { if (!I.isConnected || stage >= 2) return; e.stopImmediatePropagation(); e.preventDefault(); if (stage === 0) { if (!shown || performance.now() - shown < 500) return; clearTimeout(auto); logo(); } else if (performance.now() - tL > 2500) end(); }, true);
+})();
+</script>
+<script>
+(() => {
+  const CH = [['jeff', 'Jeff', 'Negozio di armi'], ['sofia', 'Sofia', 'La tua partner'], ['eroe', 'Tu', 'Appena arrivato a Marevista'], ['conte', 'Il Conte', 'Comanda lui'], ['agente', 'Agente Ferri', 'Polizia di Marevista'], ['volpe', 'Rocco', 'Volpe di quartiere']];
+  const TIPS = ['Al <b>distributore</b> ti riparano l\'auto: carrozzeria, vetri e motore.', 'Sul <b>motorino</b> un urto forte ti sbalza a terra: occhio agli incroci.', 'L\'<b>elicottero</b> rosso ti aspetta sulla piazzola H del lungomare est.', 'Le <b>barche</b> sono ormeggiate alla banchina sud: si scende solo vicino alla riva.', 'Investi alla <b>Banca del Faro</b>: le azioni cambiano prezzo ogni ora.', 'Dopo la pioggia restano le <b>pozzanghere</b>: in curva l\'auto scivola di più.', 'Se aiuti un <b>furry</b> inseguito dai cacciatori ricevi l\'Aurora o € 15.000.', 'Nelle <b>impostazioni</b> puoi cambiare tutti i tasti e la qualità grafica.'];
+  const P = [...document.querySelectorAll('.ldp')], L = document.getElementById('loader');
+  let k = Math.floor(Math.random() * CH.length), tip = Math.floor(Math.random() * TIPS.length);
+  // Dario com'è adesso (vestiti, barba, capelli…): la foto la fa il gioco quando cambi aspetto
+  let RIT = ''; try { RIT = localStorage.getItem('gts-ritratto') || ''; } catch (e) { /* */ }
+  if (RIT) CH[2] = ['eroe', 'Dario', 'Come l\'hai lasciato'];
+  // le foto si caricano tutte subito: il cambio di carta non resta mai vuoto
+  const src = (c) => (c[0] === 'eroe' && RIT ? RIT : 'img-' + c[0] + '.webp');
+  const PRE = CH.map((c) => { const i = new Image(); i.src = src(c); return i; });
+  const fill = (el, c, done) => {
+    const im = el.querySelector('img'), nm = el.querySelector('.nm'), s = src(c);
+    let ok = false; const fin = () => { if (ok) return; ok = true; nm.innerHTML = c[1] + '<small>' + c[2] + '</small>'; if (done) done(); };
+    im.onload = im.onerror = fin; im.src = s; if (im.complete && im.naturalWidth) fin();
+  };
+  P.forEach((el, i) => { el.classList.add('swap'); fill(el, CH[(k + i) % CH.length], () => el.classList.remove('swap')); });
+  const tipEl = document.getElementById('ldTip'); tipEl.innerHTML = TIPS[tip];
+  let slot = 0;
+  const rot = setInterval(() => {
+    const el = P[slot % P.length]; slot++; k++;
+    const c = CH[(k + 3) % CH.length]; fill(el, c, () => { el.classList.remove('swap', 'pop'); void el.offsetWidth; el.classList.add('pop'); });
+    if (slot % 2 === 0) { tip = (tip + 1) % TIPS.length; tipEl.innerHTML = TIPS[tip]; }
+  }, 2600);
+  let shown = 0, target = 0;
+  const bar = document.querySelector('#ldBar i'), pct = document.getElementById('ldPct'), txt = document.getElementById('ldTxt');
+  // avanzamento finto fino al 30% mentre si scarica il motore, poi lo guida il gioco
+  const fake = setInterval(() => { if (target < 30) target += 1.5; }, 120);
+  const draw = () => { shown += (target - shown) * 0.2; bar.style.width = shown + '%'; pct.textContent = Math.round(shown) + '%'; if (shown < 99.5 || !L.classList.contains('ready')) requestAnimationFrame(draw); };
+  requestAnimationFrame(draw);
+  window.setLoad = (p, t) => new Promise((res) => { target = Math.max(target, p); if (t) txt.textContent = t; if (p >= 100) { clearInterval(fake); L.classList.add('ready'); txt.textContent = 'Pronto'; setTimeout(go, 900); } setTimeout(() => requestAnimationFrame(() => res()), 30); });
+  const go = () => { if (!L.classList.contains('ready') || L.classList.contains('out')) return; L.classList.add('out'); clearInterval(rot); setTimeout(() => L.remove(), 800); window.__ldDone = true; if (window.onLoaderDone) window.onLoaderDone(); };
+  L.addEventListener('pointerup', go); addEventListener('keydown', (e) => { if (L.isConnected && !L.classList.contains('out')) { e.stopPropagation(); go(); } }, true);
+})();
+</script>
+<section id="title">
+  <div class="tcol">
+    <h1 class="logo" aria-label="Grand Theft Scrauso"><img class="logoI" alt="" src="img-logo.svg"></h1>
+    <p class="sub">ISOLA DI MAREVISTA</p>
+    <p class="byline">by <b>Dan_fakePrime</b></p>
+    <p class="tag" id="tagT">Un'isola, un negozio di armi e tutte le strade che vuoi.</p>
+    <div id="loading">Costruzione della città…</div>
+    <p class="tag" id="titleProg" style="color:#ffb020;font-weight:800"></p>
+    <div class="btns"><button class="btn" id="play" disabled>Storia</button><button class="btn alt" id="playOn" disabled>🌐 Online</button><button class="btn alt" id="credT">⭐ Crediti</button></div>
+    <div class="btns b2"><button class="btn alt" id="newgame" hidden>Nuova partita</button><button class="btn alt" id="acctT">☁ Account</button><button class="btn alt" id="dcT">💜 Discord</button><button class="btn alt" id="quitT">🚪 Esci dal gioco</button></div>
+    <div class="keys">
+      <kbd>W A S D</kbd><span>Cammina e guida</span>
+      <kbd>Mouse</kbd><span>Visuale (clic per agganciare)</span>
+      <kbd>Clic sx · dx</kbd><span>Attacca o spara · mira</span>
+      <kbd>1–4 · rotella</kbd><span>Pugni, mazza, pistola, mitraglietta</span>
+      <kbd>E · R · T</kbd><span>Sali/scendi · ricarica · parla</span>
+      <kbd>Spazio · Maiusc</kbd><span>Salta o freno a mano · corri</span>
+      <kbd>M · V · Esc</kbd><span>Mappa · visuale · pausa</span>
+      <kbd>C · Z</kbd><span>Telefono · abbassati o accovacciati</span>
+    </div>
+    <p class="thelp">Joystick a sinistra per camminare e guidare, trascina a destra per girare la visuale. Su PC si gioca con tastiera e mouse.</p>
+    <p class="fine">Gioco originale di Dan_fakePrime: città, personaggi e musica sono inventati.</p>
+  </div>
+</section>
+
+<div id="panel"><div class="panel shoppanel"><h2 id="ptitle"></h2><p id="psub" class="pmoney"></p><div id="ptabs"></div><div id="pbody"></div><button class="btn" id="pclose">Chiudi</button></div></div>
+<div class="hud" id="watch"></div>
+<div id="shop"><div class="panel shoppanel">
+  <h2>Negozio di Jeff</h2>
+  <p id="shopmoney">Hai € 0</p>
+  <div id="shoplist"></div>
+  <button class="btn" id="closeshop">Esci dal negozio</button>
+</div></div>
+<div id="pause"><div class="pz">
+  <aside>
+    <h2>Pausa</h2>
+    <div class="pst" id="pzSt"></div>
+    <button class="btn" id="resume">Riprendi</button>
+    <button class="btn alt" id="saveExit">Salva ed esci</button>
+    <div class="sp"></div>
+    <p class="pver" id="pzVer"></p>
+  </aside>
+  <main>
+    <nav role="tablist"><button data-t="partita" class="on">Partita</button><button data-t="attivita">Attività</button><button data-t="grafica">Grafica</button><button data-t="comandi">Comandi</button><button data-t="audio">Audio</button><button data-t="gioco">Gioco</button><button data-t="vr">VR</button></nav>
+    <div class="ps">
+    <section data-s="partita" class="on">
+      <button class="btn" id="modeBtn">🌐 Modalità Online</button>
+      <button class="btn" id="olBtn" hidden>🏆 Menu Online</button>
+      <button class="btn" id="storyBtn">📖 Storia e progressi</button>
+      <button class="btn" id="tabletBtn">👜 Borsa e conto</button>
+      <button class="btn" id="acctBtn">☁ Account e salvataggi</button>
+      <button class="btn" id="dcBtn">💜 Server Discord</button>
+      <button class="btn" id="optPers">🔧 Personalizza mezzi e armi</button>
+      <button class="btn" id="optTut">🎓 Rivedi il tutorial</button>
+
+    </section>
+    <section data-s="attivita"><div id="acts"></div></section>
+    <section data-s="grafica">
+      <button class="btn tel" id="optTasti">Stile dei pulsanti: nuovo</button>
+      <button class="btn" id="optQuality">Qualità: automatica</button>
+      <button class="btn" id="optFps">FPS massimi: 60</button>
+      <button class="btn" id="optRes">Regola la risoluzione da sola: sì</button>
+      <button class="btn" id="optShadow">Ombre: sì</button>
+      <button class="btn" id="optFx">Bagliori: sì</button>
+      <button class="btn" id="optMblur">Motion blur: no</button>
+      <button class="btn" id="optLook">Filtro cinema: no</button>
+      <p id="gpuInfo" class="w"></p>
+    </section>
+    <section data-s="comandi">
+      <button class="btn" id="optHud">Sposta e ridimensiona i tasti</button>
+      <button class="btn tel" id="optBtn">Dimensione pulsanti: 100%</button>
+      <button class="btn tel" id="optLefty">Modalità mancini: no</button>
+      <button class="btn" id="optHand">Mano per le armi: destra</button>
+      <button class="btn tel" id="optTSens">Sensibilità touch: 1</button>
+      <button class="btn pc" id="optSens">Sensibilità del mouse: 1</button>
+      <button class="btn tel" id="optJoyGas">Gas con il joystick: no</button>
+      <button class="btn" id="optInvert">Inverti asse verticale: no</button>
+      <button class="btn" id="optAutoCam">Visuale automatica a piedi: sì</button>
+      <button class="btn" id="optHaptic">Vibrazione: forte</button>
+      <button class="btn" id="optCross">Mirino: croce</button>
+      <p class="keyhead pc w">Tasti: tocca un'azione e premi il nuovo tasto (Esc annulla)</p>
+      <div id="keylist" class="pc w"></div>
+      <button class="btn pc" id="resetKeys">Ripristina i tasti predefiniti</button>
+      <div id="ctrl" class="keys pc w">
+    <kbd>W A S D</kbd><span>Cammina · in auto: gas, freno, sterzo</span>
+    <kbd>Maiusc</kbd><span>Corri</span>
+    <kbd>Spazio</kbd><span>Salta · in auto: freno a mano</span>
+    <kbd>Z</kbd><span>Accovacciati · in auto: abbassati</span>
+    <kbd>C</kbd><span>Telefono</span>
+    <kbd>Clic sinistro</kbd><span>Attacca o spara</span>
+    <kbd>Clic destro</kbd><span>Mira (tieni premuto)</span>
+    <kbd>1 2 3 4</kbd><span>Pugni · mazza · pistola · mitraglietta</span>
+    <kbd>Rotella</kbd><span>Cambia arma</span>
+    <kbd>R</kbd><span>Ricarica · in auto: retromarcia (R) o avanti (D)</span>
+    <kbd>G · tasto destro</kbd><span>In auto: gesti dal finestrino e passeggero (1-5 per scegliere)</span>
+    <kbd>E o F</kbd><span>Sali o scendi dall'auto · tieni premuto per scassinare un'auto chiusa</span>
+    <kbd>T</kbd><span>Parla con chi ti sta vicino</span>
+    <kbd>B</kbd><span>Entra nel negozio di Jeff (quando sei davanti)</span>
+    <kbd>J</kbd><span>Taxi o vigilante (dentro un taxi o un'auto della polizia)</span>
+    <kbd>V</kbd><span>Cambia visuale, anche in prima persona</span>
+    <kbd>Q</kbd><span>Cambia radio</span>
+    <kbd>H</kbd><span>Clacson</span>
+    <kbd>L</kbd><span>Fari: automatici, accesi, spenti</span>
+    <kbd>X</kbd><span>Guarda dietro (in auto)</span>
+    <kbd>V</kbd><span>Cambia visuale</span>
+    <kbd>M</kbd><span>Mappa</span>
+    <kbd>Esc o P</kbd><span>Pausa</span>
+  </div>
+    </section>
+    <section data-s="audio">
+      <button class="btn" id="optAudio">Audio: sì</button>
+      <button class="btn" id="optMusic">Musica e radio: sì</button>
+      <button class="btn" id="optVoice">Voci dei personaggi: sì</button>
+      <button class="btn" id="optSwear">Parolacce: sì</button>
+      <button class="btn" id="optVoiceM">Voce maschile: automatica</button>
+      <button class="btn" id="optVoiceF">Voce femminile: automatica</button>
+    </section>
+    <section data-s="gioco">
+      <button class="btn" id="optMoto">Scia di movimento: sì</button>
+      <button class="btn" id="optCineS">Scene cinematografiche: sì</button>
+      <button class="btn" id="optThink">Pensieri di Dario: sì</button>
+      <button class="btn" id="optLive">Eventi di Dan_fakePrime: sì</button>
+      <button class="btn" id="optNorm">⚙️ Riporta le impostazioni iniziali</button>
+    </section>
+    <section data-s="vr">
+      <button class="btn" id="optVrMode">Modalità di gioco: piatta</button>
+      <button class="btn" id="optXR">Meta Quest 3 / 3S</button>
+      <button class="btn" id="optCard">Visore per telefono</button>
+      <button class="btn" id="optPad">Controller: non collegato</button>
+    </section>
+    </div>
+  </main>
+</div></div>
+<div id="cambio"><b>GTS ONLINE</b><i></i><span></span></div>
+<div id="esci" class="dlg"><div class="panel">
+  <h2>Sei sicuro di voler uscire?</h2>
+  <p id="esciMsg"></p>
+  <button class="btn" id="esciSi">Sì, esci dal gioco</button>
+  <button class="btn alt" id="esciNo">No, resta</button>
+</div></div>
+<div id="ciao" class="dlg"><div class="panel"><h2>Partita salvata</h2><p>Ora puoi chiudere questa scheda.</p><button class="btn alt">Torna al menu</button></div></div>
+<div id="confirm"><div class="panel">
+  <h2>Nuova partita?</h2>
+  <p>Il salvataggio attuale viene cancellato: perdi missioni completate, soldi, case e auto.</p>
+  <button class="btn" id="yesRestart">Sì, cancella e ricomincia</button>
+  <button class="btn alt" id="noRestart">Annulla</button>
+</div></div>
+
+<script type="module" src="./gioco.js"></script>
+</body>
+</html>
