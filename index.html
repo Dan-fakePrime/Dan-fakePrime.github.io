@@ -532,8 +532,8 @@ body.touch:not(.incar) #objective{white-space:nowrap;overflow:hidden;text-overfl
   const P = [...document.querySelectorAll('.ldp')], L = document.getElementById('loader');
   let k = Math.floor(Math.random() * CH.length), tip = Math.floor(Math.random() * TIPS.length);
   // Dario com'è adesso (vestiti, barba, capelli…): la foto la fa il gioco quando cambi aspetto
-  let RIT = ''; try { RIT = localStorage.getItem('gts-ritratto') || ''; } catch (e) { /* */ }
-  if (RIT) CH[2] = ['eroe', 'Dario', 'Come l\'hai lasciato'];
+  let RIT = ''; try { if ((localStorage.getItem('gts-ritratto-k') || '').startsWith('["v4"')) RIT = localStorage.getItem('gts-ritratto') || ''; } catch (e) { /* */ }
+  if (RIT) CH[2] = ['eroe', 'Dario', 'Il protagonista'];
   // le foto si caricano tutte subito: il cambio di carta non resta mai vuoto
   const src = (c) => (c[0] === 'eroe' && RIT ? RIT : 'img-' + c[0] + '.webp');
   const PRE = CH.map((c) => { const i = new Image(); i.src = src(c); return i; });
@@ -570,7 +570,7 @@ body.touch:not(.incar) #objective{white-space:nowrap;overflow:hidden;text-overfl
     <div id="loading">Costruzione della città…</div>
     <p class="tag" id="titleProg" style="color:#ffb020;font-weight:800"></p>
     <div class="btns"><button class="btn" id="play" disabled>Storia</button><button class="btn alt" id="playOn" disabled>🌐 Online</button><button class="btn alt" id="credT">⭐ Crediti</button></div>
-    <div class="btns b2"><button class="btn alt" id="newgame" hidden>Nuova partita</button><button class="btn alt" id="acctT">☁ Account</button><button class="btn alt" id="dcT">💜 Discord</button><button class="btn alt" id="quitT">🚪 Esci dal gioco</button></div>
+    <div class="btns b2"><button class="btn alt" id="newgame" hidden>Nuova partita</button><button class="btn alt" id="aiT">🤖 Assistente</button><button class="btn alt" id="acctT">☁ Account</button><button class="btn alt" id="dcT">💜 Discord</button><button class="btn alt" id="quitT">🚪 Esci dal gioco</button></div>
     <div class="keys">
       <kbd>W A S D</kbd><span>Cammina e guida</span>
       <kbd>Mouse</kbd><span>Visuale (clic per agganciare)</span>
@@ -614,6 +614,7 @@ body.touch:not(.incar) #objective{white-space:nowrap;overflow:hidden;text-overfl
       <button class="btn" id="acctBtn">☁ Account e salvataggi</button>
       <button class="btn" id="dcBtn">💜 Server Discord</button>
       <button class="btn" id="optPers">🔧 Personalizza mezzi e armi</button>
+      <button class="btn" id="aiBtn">🤖 Assistente</button>
       <button class="btn" id="optTut">🎓 Rivedi il tutorial</button>
 
     </section>
@@ -683,6 +684,7 @@ body.touch:not(.incar) #objective{white-space:nowrap;overflow:hidden;text-overfl
       <button class="btn" id="optCineS">Scene cinematografiche: sì</button>
       <button class="btn" id="optThink">Pensieri di Dario: sì</button>
       <button class="btn" id="optLive">Eventi di Dan_fakePrime: sì</button>
+      <button class="btn" id="optEta">Età: 13 o più</button>
       <button class="btn" id="optNorm">⚙️ Riporta le impostazioni iniziali</button>
     </section>
     <section data-s="vr">
