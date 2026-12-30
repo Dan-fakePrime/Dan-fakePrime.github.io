@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Grand Theft Scrauso</title>
+<title>Scrauso City</title>
 <link rel="icon" href="data:,">
 <!-- caratteri dentro il gioco: funziona anche senza internet -->
 <style>@font-face{font-family:'Archivo';font-weight:500;font-display:swap;src:url(fonts-archivo-500.woff2) format('woff2')}@font-face{font-family:'Archivo';font-weight:600 700;font-display:swap;src:url(fonts-archivo-700.woff2) format('woff2')}@font-face{font-family:'Archivo';font-weight:800 900;font-display:swap;src:url(fonts-archivo-800.woff2) format('woff2')}@font-face{font-family:'Anton';font-weight:400;font-display:swap;src:url(fonts-anton-400.woff2) format('woff2')}.exb{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px;box-sizing:border-box;min-width:78px!important;height:36px!important;padding:0 14px!important;margin:0;line-height:1!important;font:800 14px Archivo,Arial,sans-serif!important;text-align:center;white-space:nowrap;border-radius:18px!important;flex:none;cursor:pointer}
@@ -183,9 +183,9 @@ body.moto #tD{display:none!important}
 #swheel{display:none!important;position:fixed;left:18px;bottom:18px;width:calc(176px * var(--s,1));height:calc(176px * var(--s,1));touch-action:none;pointer-events:auto}
 body.touch.playing.incar.swon #swheel{display:block!important}body.touch.playing.incar.swon #joy{display:none}
 /* manubrio del motorino: barra con le manopole, attacco al centro */
-body.swbike #swheelI{border:0;box-shadow:none;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 52V84' stroke='%23dfe4ea' stroke-opacity='.5' stroke-width='13'/%3E%3Cpath d='M50 52V84' stroke='%233c4048' stroke-width='10'/%3E%3Cpath d='M4 56L24 50C36 46 64 46 76 50L96 56' stroke='%23dfe4ea' stroke-opacity='.45' stroke-width='11'/%3E%3Cpath d='M4 56L24 50C36 46 64 46 76 50L96 56' stroke='%239aa0a9' stroke-width='8'/%3E%3Cpath d='M4 56L24 50M96 56L76 50' stroke='%23dfe4ea' stroke-opacity='.55' stroke-width='14'/%3E%3Cpath d='M4 56L24 50M96 56L76 50' stroke='%2317191d' stroke-width='11'/%3E%3C/g%3E%3Crect x='36' y='33' width='28' height='20' rx='7' fill='%2324272d' stroke='%23dfe4ea' stroke-opacity='.55' stroke-width='1.5'/%3E%3Ccircle cx='50' cy='43' r='5.5' fill='%234a5059'/%3E%3C/svg%3E") center/100% 100% no-repeat}body.swbike #swheelI::before,body.swbike #swheelI::after,body.swbike #swheelI b,body.swyoke #swheelI::before,body.swyoke #swheelI::after,body.swyoke #swheelI b{display:none}
+body.swbike #swheelI{border:0;box-shadow:none;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 118 118' overflow='visible'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 52V84' stroke='%23dfe4ea' stroke-opacity='.5' stroke-width='13'/%3E%3Cpath d='M50 52V84' stroke='%233c4048' stroke-width='10'/%3E%3Cpath d='M4 56L24 50C36 46 64 46 76 50L96 56' stroke='%23dfe4ea' stroke-opacity='.45' stroke-width='11'/%3E%3Cpath d='M4 56L24 50C36 46 64 46 76 50L96 56' stroke='%239aa0a9' stroke-width='8'/%3E%3Cpath d='M4 56L24 50M96 56L76 50' stroke='%23dfe4ea' stroke-opacity='.55' stroke-width='14'/%3E%3Cpath d='M4 56L24 50M96 56L76 50' stroke='%2317191d' stroke-width='11'/%3E%3C/g%3E%3Crect x='36' y='33' width='28' height='20' rx='7' fill='%2324272d' stroke='%23dfe4ea' stroke-opacity='.55' stroke-width='1.5'/%3E%3Ccircle cx='50' cy='43' r='5.5' fill='%234a5059'/%3E%3C/svg%3E") center/100% 100% no-repeat}body.swbike #swheelI::before,body.swbike #swheelI::after,body.swbike #swheelI b,body.swyoke #swheelI::before,body.swyoke #swheelI::after,body.swyoke #swheelI b{display:none}
 body.lefty #swheel{left:auto;right:18px}
-body.swyoke #swheelI{border:0;box-shadow:none;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 62V97' stroke='%23dfe4ea' stroke-opacity='.5' stroke-width='13'/%3E%3Cpath d='M50 62V97' stroke='%233c4048' stroke-width='10'/%3E%3Cpath d='M12 27C9 40 12 54 24 57L38 60H62L76 57C88 54 91 40 88 27' stroke='%23dfe4ea' stroke-opacity='.55' stroke-width='15.5'/%3E%3Cpath d='M12 27C9 40 12 54 24 57L38 60H62L76 57C88 54 91 40 88 27' stroke='%2317191d' stroke-width='12.5'/%3E%3Cpath d='M12 27C9.5 38 11 48 17 53M88 27C90.5 38 89 48 83 53' stroke='%232f333a' stroke-width='8'/%3E%3C/g%3E%3Crect x='35' y='49' width='30' height='21' rx='7' fill='%2324272d' stroke='%23dfe4ea' stroke-opacity='.55' stroke-width='1.5'/%3E%3Ccircle cx='50' cy='59.5' r='5' fill='%234a5059'/%3E%3Ccircle cx='12.5' cy='27' r='2.6' fill='%23d8473a'/%3E%3Ccircle cx='87.5' cy='27' r='2.6' fill='%23d8473a'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+body.swyoke #swheelI{border:0;box-shadow:none;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-9 -9 118 118' overflow='visible'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M50 62V97' stroke='%23dfe4ea' stroke-opacity='.5' stroke-width='13'/%3E%3Cpath d='M50 62V97' stroke='%233c4048' stroke-width='10'/%3E%3Cpath d='M12 27C9 40 12 54 24 57L38 60H62L76 57C88 54 91 40 88 27' stroke='%23dfe4ea' stroke-opacity='.55' stroke-width='15.5'/%3E%3Cpath d='M12 27C9 40 12 54 24 57L38 60H62L76 57C88 54 91 40 88 27' stroke='%2317191d' stroke-width='12.5'/%3E%3Cpath d='M12 27C9.5 38 11 48 17 53M88 27C90.5 38 89 48 83 53' stroke='%232f333a' stroke-width='8'/%3E%3C/g%3E%3Crect x='35' y='49' width='30' height='21' rx='7' fill='%2324272d' stroke='%23dfe4ea' stroke-opacity='.55' stroke-width='1.5'/%3E%3Ccircle cx='50' cy='59.5' r='5' fill='%234a5059'/%3E%3Ccircle cx='12.5' cy='27' r='2.6' fill='%23d8473a'/%3E%3Ccircle cx='87.5' cy='27' r='2.6' fill='%23d8473a'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 #swheel .yk{display:none;position:absolute;left:50%;transform:translateX(-50%);font:800 11px/1 system-ui,sans-serif;color:rgba(255,255,255,.7);letter-spacing:.06em;text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap}
 #swheel .yk.u{top:-14px}#swheel .yk.d{bottom:-14px}body.swyoke #swheel .yk{display:block}
 #swheelI{position:absolute;inset:0;border-radius:50%;border:15px solid rgba(20,22,26,.78);box-shadow:0 0 0 2px rgba(255,255,255,.4),inset 0 0 0 2px rgba(255,255,255,.25);background:radial-gradient(circle,rgba(30,33,38,.85) 0 17%,transparent 18%)}
@@ -414,7 +414,7 @@ body.touch:not(.incar) #objective{white-space:nowrap;overflow:hidden;text-overfl
 <button id="pausebtn" aria-label="Pausa">II</button>
 
 <div id="loader">
-  <div id="ldLogo"><img class="logoI" alt="Grand Theft Scrauso" src="img-logo.svg"><div id="ldTip"></div></div>
+  <div id="ldLogo"><img class="logoI" alt="Scrauso City" src="img-logo.svg"><div id="ldTip"></div></div>
   <script>/* dal 1 dicembre al 6 gennaio il logo di Natale, poi torna da solo quello di sempre */(function(){var d=new Date(),m=d.getMonth();window.__natale=m===11||(m===0&&d.getDate()<7);function f(){if(window.__natale)document.querySelectorAll(".logoI").forEach(function(e){e.src="img-neon-natale.webp"})}f();document.addEventListener("DOMContentLoaded",f)})()</script>
   <div id="ldPanels">
     <div class="ldp" style="--bg:#1f8a8a"><img alt=""><div class="nm"></div></div>
@@ -563,7 +563,7 @@ body.touch:not(.incar) #objective{white-space:nowrap;overflow:hidden;text-overfl
 </script>
 <section id="title">
   <div class="tcol">
-    <h1 class="logo" aria-label="Grand Theft Scrauso"><img class="logoI" alt="" src="img-logo.svg"></h1>
+    <h1 class="logo" aria-label="Scrauso City"><img class="logoI" alt="" src="img-logo.svg"></h1>
     <p class="sub">ISOLA DI MAREVISTA</p>
     <p class="byline">by <b>Dan_fakePrime</b></p>
     <p class="tag" id="tagT">Un'isola, un negozio di armi e tutte le strade che vuoi.</p>
@@ -696,7 +696,7 @@ body.touch:not(.incar) #objective{white-space:nowrap;overflow:hidden;text-overfl
     </div>
   </main>
 </div></div>
-<div id="cambio"><b>GTS ONLINE</b><i></i><span></span></div>
+<div id="cambio"><b>SCRAUSO CITY ONLINE</b><i></i><span></span></div>
 <div id="esci" class="dlg"><div class="panel">
   <h2>Sei sicuro di voler uscire?</h2>
   <p id="esciMsg"></p>
