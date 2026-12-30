@@ -532,7 +532,7 @@ body.touch:not(.incar) #objective{white-space:nowrap;overflow:hidden;text-overfl
   const P = [...document.querySelectorAll('.ldp')], L = document.getElementById('loader');
   let k = Math.floor(Math.random() * CH.length), tip = Math.floor(Math.random() * TIPS.length);
   // Dario com'è adesso (vestiti, barba, capelli…): la foto la fa il gioco quando cambi aspetto
-  let RIT = ''; try { if ((localStorage.getItem('gts-ritratto-k') || '').startsWith('["v4"')) RIT = localStorage.getItem('gts-ritratto') || ''; } catch (e) { /* */ }
+  let RIT = ''; try { if ((localStorage.getItem('gts-ritratto-k') || '').startsWith('["v5"')) RIT = localStorage.getItem('gts-ritratto') || ''; } catch (e) { /* */ }
   if (RIT) CH[2] = ['eroe', 'Dario', 'Il protagonista'];
   // le foto si caricano tutte subito: il cambio di carta non resta mai vuoto
   const src = (c) => (c[0] === 'eroe' && RIT ? RIT : 'img-' + c[0] + '.webp');
