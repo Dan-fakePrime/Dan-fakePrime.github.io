@@ -557,7 +557,7 @@ body.touch:not(.incar) #objective{white-space:nowrap;overflow:hidden;text-overfl
   const draw = () => { shown += (target - shown) * 0.2; bar.style.width = shown + '%'; pct.textContent = Math.round(shown) + '%'; if (shown < 99.5 || !L.classList.contains('ready')) requestAnimationFrame(draw); };
   requestAnimationFrame(draw);
   window.setLoad = (p, t) => new Promise((res) => { target = Math.max(target, p); if (t) txt.textContent = t; if (p >= 100) { clearInterval(fake); L.classList.add('ready'); txt.textContent = 'Pronto'; setTimeout(go, 900); } setTimeout(() => requestAnimationFrame(() => res()), 30); });
-  const go = () => { if (!L.classList.contains('ready') || L.classList.contains('out')) return; L.classList.add('out'); clearInterval(rot); setTimeout(() => L.remove(), 800); window.__ldDone = true; if (window.onLoaderDone) window.onLoaderDone(); };
+  const go = () => { if (!L.classList.contains('ready') || L.classList.contains('out')) return; const at = window.__attesa; if (at && at.su) return void at.pronta(go); L.classList.add('out'); clearInterval(rot); setTimeout(() => L.remove(), 800); window.__ldDone = true; if (window.onLoaderDone) window.onLoaderDone(); };
   L.addEventListener('pointerup', go); addEventListener('keydown', (e) => { if (L.isConnected && !L.classList.contains('out')) { e.stopPropagation(); go(); } }, true);
 })();
 </script>
@@ -711,6 +711,7 @@ body.touch:not(.incar) #objective{white-space:nowrap;overflow:hidden;text-overfl
   <button class="btn alt" id="noRestart">Annulla</button>
 </div></div>
 
+<script type="module" src="./attesa.js"></script>
 <script type="module" src="./gioco.js"></script>
 </body>
 </html>
