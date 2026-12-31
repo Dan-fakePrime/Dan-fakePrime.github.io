@@ -28,7 +28,7 @@
   let I = null, box = null, x = null, S = null, ultimo = 0, giro = 0, ac = null, pronto = !1, dito = !1, rec = 0;
   try { rec = Math.max(0, parseInt(localStorage.getItem(K), 10) || 0); } catch {}
   const suono = (f, d, t = 'square') => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime; ((o.type = t), o.frequency.setValueAtTime(f[0], n), o.frequency.linearRampToValueAtTime(f[1], n + d), g.gain.setValueAtTime(0.035, n), g.gain.linearRampToValueAtTime(0, n + d), o.connect(g).connect(ac.destination), o.start(), o.stop(n + d)); } catch {} };
-  const nuova = () => (S = { fase: 0, y: 0, vy: 0, t: 0, m: 0, pani: 0, v: 62, q: [], p: [], dopo: 90, dp: 60, fx: [] });
+  const nuova = () => (S = { fase: 0, y: 0, vy: 0, t: 0, m: 0, pani: 0, v: 62, q: [], p: [], dopo: 90, giri: 0, fx: [] });
   const punti = () => Math.floor(S.m / 8) + S.pani * 10;
   function salta() {
     if (!S) return;
@@ -46,7 +46,7 @@
     if (S.dopo < 0) {
       const r = Math.random(), k = S.m > 900 && r > 0.78 ? 'pi1' : r < 0.36 ? 'idr' : r < 0.7 ? 'pap' : 'cas';
       (S.q.push({ k, x: W + 4, y: k === 'pi1' ? 27 : 0 }), (S.dopo = S.v * (0.95 + Math.random() * 0.9)));
-      if (Math.random() < 0.6) { const n = 1 + Math.floor(Math.random() * 3), h = k === 'pi1' ? 4 : 22 + Math.random() * 10; for (let i = 0; i < n; i++) S.p.push({ x: W + 4 + S.dopo * 0.5 + i * 11, y: h }); }
+      if (++S.giri % 3 !== 2) { const n = 1 + Math.floor(Math.random() * 3), h = k === 'pi1' ? 4 : 22 + Math.random() * 10; for (let i = 0; i < n; i++) S.p.push({ x: W + 4 + S.dopo * 0.5 + i * 11, y: h }); }
     }
     for (const o of S.q) o.x -= S.v * dt * (o.k === 'pap' ? 1.08 : o.k === 'pi1' ? 1.2 : 1);
     for (const o of S.p) o.x -= S.v * dt;
@@ -58,6 +58,8 @@
   const R = (c, a, d, w, h) => { ((x.fillStyle = c), x.fillRect(Math.round(a), Math.round(d), w, h)); };
   function testo(t, a, d, c, m = 8, al = 'left') { ((x.font = '700 ' + m + 'px "Pixelify Sans",Archivo,monospace'), (x.textAlign = al), (x.textBaseline = 'top'), (x.fillStyle = '#160d28'), x.fillText(t, a + 1, d + 1), (x.fillStyle = c), x.fillText(t, a, d)); }
   function disegna() {
+    // si ripulisce tutto, sempre: se resta una striscia scoperta, lì si vedono i fotogrammi vecchi
+    R('#2b1238', 0, 0, W, H);
     // tramonto a fasce, sole a strisce, palazzi e palme
     ['#2a1646', '#4a1d5a', '#7d2a63', '#b8405c', '#e8714c', '#f6a655'].forEach((c, i) => R(c, 0, i * 11, W, 12));
     for (let i = 0; i < 26; i++) { const w = Math.round(Math.sqrt(Math.max(0, 169 - (i - 13) ** 2))); (i > 10 && i % 4 === 3) || R(i < 12 ? '#ffe07a' : '#ffc35c', 140 - w, 26 + i, w * 2, 1); }
