@@ -149,10 +149,10 @@ function motore(x, dice) {
 if (typeof document === 'undefined') {
   // nel Worker: la pagina manda un battito a ogni fotogramma; se manca, la città la sta tenendo occupata
   let m = null, batte = 0, prima = 0;
-  try { const f = new FontFace('Pixelify Sans', 'url(' + new URL('./fonts/pixelify-600.woff2', self.location.href).href + ')', { weight: '600' }); (self.fonts.add(f), f.load().catch(() => {})); } catch {}
   const via = (t) => { const dt = Math.min(0.034, (t - prima) / 1000 || 0); ((prima = t), m.giro(dt, performance.now() - batte > 170)); (self.requestAnimationFrame || ((f) => setTimeout(() => f(performance.now()), 16)))(via); };
   self.onmessage = (e) => {
     const d = e.data;
+    if (d.f) try { const f = new FontFace('Pixelify Sans', 'url(' + d.f + ')', { weight: '600' }); (self.fonts.add(f), f.load().catch(() => {})); } catch {}
     if (d.c) { const x = d.c.getContext('2d'); (x.setTransform(2, 0, 0, 2, 0, 0), (x.imageSmoothingEnabled = !1), (m = motore(x, (q) => postMessage(q))), (batte = performance.now()), postMessage({ pronto: 1 }), m.gioco(d.g, d.r), via(performance.now())); }
     else if (d.b) batte = performance.now();
     else if (d.g) m.gioco(d.g, d.r);
@@ -180,13 +180,19 @@ if (typeof document === 'undefined') {
   // senza Worker (browser vecchi) il gioco gira nella pagina, come prima
   function qui(c) { const x = c.getContext('2d'); (x.setTransform(2, 0, 0, 2, 0, 0), (x.imageSmoothingEnabled = !1), (m = motore(x, sente)), m.gioco(g, leggi(K[g]))); }
   function nuovaTela() { const c = document.createElement('canvas'); ((c.width = W * 2), (c.height = H * 2)); const v = box.querySelector('canvas'); (v ? v.replaceWith(c) : box.prepend(c)); return c; }
-  function accendi() {
+  // il filo a parte si prende dal file; se il telefono non glielo lascia aprire, dal testo già letto dalla pagina; se no si gioca qui
+  function accendi(dove = import.meta.url, prove = 1) {
     const c = nuovaTela();
     try {
       if (!c.transferControlToOffscreen) throw 0;
-      const q = new Worker(new URL('./attesa.js', import.meta.url), { type: 'module' }), o = c.transferControlToOffscreen(); let vivo = !1;
-      const rotto = () => { if (vivo || w !== q || !box) return; (q.terminate(), (w = null), qui(nuovaTela())); };
-      ((w = q), (q.onmessage = (e) => { e.data.pronto && (vivo = !0); sente(e.data); }), (q.onerror = rotto), q.postMessage({ c: o, g, r: leggi(K[g]) }, [o]));
+      const q = new Worker(dove, { type: 'module' }), o = c.transferControlToOffscreen(); let vivo = !1;
+      const rotto = () => {
+        if (vivo || w !== q || !box) return;
+        (q.terminate(), (w = null));
+        if (!prove) return qui(nuovaTela());
+        fetch(import.meta.url).then((r) => (r.ok ? r.blob() : Promise.reject())).then((t) => box && !w && !m && accendi(URL.createObjectURL(new Blob([t], { type: 'text/javascript' })), 0)).catch(() => box && !w && !m && qui(nuovaTela()));
+      };
+      ((w = q), (q.onmessage = (e) => { e.data.pronto && (vivo = !0); sente(e.data); }), (q.onerror = rotto), q.postMessage({ c: o, g, r: leggi(K[g]), f: new URL('./fonts/pixelify-600.woff2', import.meta.url).href }, [o]));
     } catch { (w && (w.terminate(), (w = null)), qui(nuovaTela())); }
   }
   function ciclo(t) {
